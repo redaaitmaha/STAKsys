@@ -1,0 +1,137 @@
+// Topbar notifications (bell + dropdown)
+
+.notif-dropdown {
+    // Unread counter badge on the bell icon
+    .notif-badge {
+        position: absolute;
+        top: 5px;
+        right: 7px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 18px;
+        color: $white;
+        background-color: $primary;
+        border-radius: $border-radius-pill;
+        border: 2px solid var(--#{$prefix}topbar-bg);
+        box-shadow: 0 2px 6px rgba($primary, 35%);
+        pointer-events: none;
+    }
+}
+
+.notif-menu {
+    width: 340px;
+    background-color: var(--#{$prefix}topbar-bg);
+    overflow: hidden;
+
+    .notif-header {
+        border-bottom: 1px solid var(--#{$prefix}border-color);
+    }
+
+    .notif-body {
+        max-height: 320px;
+        overflow-y: auto;
+
+        &::-webkit-scrollbar { width: 6px; }
+        &::-webkit-scrollbar-track { background: transparent; }
+        &::-webkit-scrollbar-thumb {
+            background: var(--#{$prefix}border-color);
+            border-radius: $border-radius-pill;
+        }
+    }
+
+    .notif-item {
+        gap: 12px;
+        padding: 10px 16px;
+        color: var(--#{$prefix}body-color);
+        text-decoration: none;
+        position: relative;
+        transition: background-color .15s ease-in-out;
+
+        &:hover {
+            background-color: var(--#{$prefix}tertiary-bg);
+        }
+
+        &.is-unread {
+            background-color: rgba($primary, 4%);
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: 50%;
+            left: 6px;
+            width: 6px;
+            height: 6px;
+            margin-top: -3px;
+            border-radius: 50%;
+            background-color: $primary;
+        }
+
+        .notif-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: $border-radius;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+
+            i { line-height: 1; }
+        }
+
+        .notif-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .notif-text {
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--#{$prefix}body-color);
+            word-break: break-word;
+        }
+
+        &.is-unread .notif-text { font-weight: 500; }
+    }
+
+    .notif-empty {
+        padding: 28px 16px;
+
+        i { opacity: .55; }
+    }
+
+    .notif-footer {
+        border-top: 1px solid var(--#{$prefix}border-color);
+
+        [data-notif-mark-read] {
+            color: $primary;
+            font-size: 12px;
+            font-weight: 500;
+
+            &:disabled {
+                color: var(--#{$prefix}secondary-color);
+                opacity: .6;
+                cursor: default;
+            }
+        }
+    }
+}
+
+html[data-bs-theme="dark"] {
+    .notif-dropdown .notif-badge {
+        border-color: var(--#{$prefix}topbar-bg);
+    }
+
+    .notif-menu .notif-item.is-unread {
+        background-color: rgba($primary, 10%);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .notif-menu { width: 300px; }
+}

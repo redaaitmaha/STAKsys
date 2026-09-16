@@ -1,0 +1,109 @@
+// ============================================================
+// STAK Design Tokens — single source of truth
+// Landing page consumes these as CSS custom properties.
+// ============================================================
+
+// ---------- Color ----------
+$stak-accent:        #e85416; // core brand orange
+$stak-accent-deep:   #b83c09; // hover / pressed, AA on white
+$stak-accent-soft:   #fff1ea; // tinted surface
+$stak-ink:           #17110d; // near-black, warm
+$stak-ink-muted:     #6b6259; // secondary text, AA on white
+$stak-line:          #e7e0da; // warm hairline
+$stak-surface:       #fffdfb; // page surface, warm white
+
+// ---------- Type ----------
+// Display: Fraunces (serif, high contrast) — headlines only
+// Body:    Inter Tight — everything else
+$stak-font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+$stak-font-body:    'Inter Tight', 'Segoe UI', system-ui, sans-serif;
+
+$stak-weight-regular: 400;
+$stak-weight-medium:  500;
+$stak-weight-semi:    600;
+$stak-weight-bold:    800;
+
+// Fluid type scale — display steps contrast hard against body steps
+$stak-text-display: clamp(2.5rem, 1.6rem + 4.4vw, 4.75rem); // hero h1
+$stak-text-h2:      clamp(1.9rem, 1.3rem + 2.4vw, 3rem);
+$stak-text-h3:      clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+$stak-text-body:    1rem;
+$stak-text-small:   0.875rem;
+$stak-text-micro:   0.75rem;
+
+$stak-leading-display: 1.04;
+$stak-leading-tight:   1.2;
+$stak-leading-body:    1.6;
+
+$stak-tracking-display: -0.035em;
+$stak-tracking-tight:   -0.015em;
+
+// ---------- Space (4px base, non-linear upper steps) ----------
+$stak-space-1:  0.25rem;
+$stak-space-2:  0.5rem;
+$stak-space-3:  0.75rem;
+$stak-space-4:  1rem;
+$stak-space-5:  1.5rem;
+$stak-space-6:  2rem;
+$stak-space-7:  3rem;
+$stak-space-8:  4.5rem;
+$stak-space-9:  7rem;
+
+// ---------- Radius (varied by hierarchy, not one value everywhere) ----------
+$stak-radius-chip:  9999px; // pills, badges, avatars
+$stak-radius-tile:  0.75rem; // compact tiles
+$stak-radius-card:  1.25rem; // standard cards
+$stak-radius-hero:  1.75rem; // hero panels, feature anchors
+$stak-radius-shell: 2.5rem; // section shells, final CTA
+
+// ---------- Elevation (three distinct levels) ----------
+$stak-shadow-flat:   0 1px 2px rgba(23, 17, 13, 0.04);
+$stak-shadow-raised: 0 2px 4px rgba(23, 17, 13, 0.04), 0 12px 28px -12px rgba(23, 17, 13, 0.14);
+$stak-shadow-hero:   0 4px 8px rgba(23, 17, 13, 0.04), 0 24px 60px -24px rgba(23, 17, 13, 0.26);
+
+// ---------- Motion (one deliberate moment; everything else static) ----------
+$stak-ease-out: cubic-bezier(0.22, 0.8, 0.2, 1);
+$stak-dur-quick: 180ms;
+$stak-dur-hero:  900ms;
+$stak-dur-sync:  600ms;
+
+// ============================================================
+// Emit as custom properties. Dark values are overridden by
+// [data-theme="dark"]; the landing toggles that attribute.
+// ============================================================
+:root {
+  --stak-accent: #{$stak-accent};
+  --stak-accent-deep: #{$stak-accent-deep};
+  --stak-accent-soft: #{$stak-accent-soft};
+  --stak-ink: #{$stak-ink};
+  --stak-ink-muted: #{$stak-ink-muted};
+  --stak-line: #{$stak-line};
+  --stak-surface: #{$stak-surface};
+
+  --stak-font-display: #{$stak-font-display};
+  --stak-font-body: #{$stak-font-body};
+
+  --stak-text-display: #{$stak-text-display};
+  --stak-text-h2: #{$stak-text-h2};
+  --stak-text-h3: #{$stak-text-h3};
+
+  --stak-radius-chip: #{$stak-radius-chip};
+  --stak-radius-tile: #{$stak-radius-tile};
+  --stak-radius-card: #{$stak-radius-card};
+  --stak-radius-hero: #{$stak-radius-hero};
+  --stak-radius-shell: #{$stak-radius-shell};
+
+  --stak-shadow-flat: #{$stak-shadow-flat};
+  --stak-shadow-raised: #{$stak-shadow-raised};
+  --stak-shadow-hero: #{$stak-shadow-hero};
+
+  --stak-ease-out: #{$stak-ease-out};
+}
+
+[data-theme='dark'] {
+  --stak-ink: #f5f1ee;
+  --stak-ink-muted: #a89e95;
+  --stak-line: #2e2620;
+  --stak-surface: #14100e;
+  --stak-accent-soft: #2a180f;
+}

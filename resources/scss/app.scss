@@ -1,0 +1,102 @@
+/*
+Template Name: STAK - CRM
+Based on: Rizz Admin & Dashboard Template (Mannatthemes)
+File: STAK App Css
+*/
+
+// Core files
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+
+@import "config/variables";
+@import "config/variables-dark";
+
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap/scss/mixins";
+
+// Components
+@import "componets/alerts";
+@import "componets/breadcrumb";
+@import "componets/buttons";
+@import "componets/calendar";
+@import "componets/cards";
+@import "componets/dropdowns";
+@import "componets/forms";
+@import "componets/modals";
+@import "componets/notifications";
+@import "componets/pages";
+@import "componets/progress";
+@import "componets/root";
+@import "componets/spinner";
+@import "componets/tables";
+@import "componets/tab-tooltip";
+@import "componets/utilities";
+@import "componets/preloader";
+
+// Structure
+@import "structure/startbar";
+@import "structure/topbar";
+@import "structure/footer";
+
+// Custom
+@import "custom-react";
+
+[x-cloak] { display: none !important; }
+
+// Skeleton loading placeholders
+.skeleton-pulse {
+  background: linear-gradient(90deg, #e2e5e9 25%, #f0f2f5 50%, #e2e5e9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 0.375rem;
+}
+.skeleton-card {
+  height: 120px;
+  margin-bottom: 1rem;
+}
+.skeleton-stat-card {
+  height: 100px;
+  width: 100%;
+}
+.skeleton-table-row {
+  height: 48px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+.skeleton-text {
+  height: 14px;
+  width: 80%;
+  margin-bottom: 8px;
+}
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// Undo-toast countdown progress bar
+.toast-undo-progress {
+  height: 3px;
+  background: rgba(255,255,255,0.85);
+  animation: toast-countdown linear forwards;
+  border-radius: 0 0 0.375rem 0.375rem;
+}
+@keyframes toast-countdown {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+// STAK: theme-aware brand logo (light sidebar vs dark sidebar)
+.stak-brand-logo-icon,
+.stak-brand-logo-on-dark { display: none; }
+
+html[data-bs-theme="dark"] .startbar .brand .logo,
+html[data-startbar="dark"] .startbar .brand .logo {
+  .stak-brand-logo-on-light { display: none; }
+  .stak-brand-logo-on-dark { display: inline-block; }
+}
+
+// STAK: swap full wordmark for icon-only in collapsed sidebar mode
+body[data-sidebar-size="collapsed"] .startbar:not(:hover) .brand .logo {
+  .stak-brand-logo-full { display: none; }
+  .stak-brand-logo-icon { display: inline-block; width: auto; max-width: 40px; height: auto; }
+}

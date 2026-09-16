@@ -1,0 +1,1 @@
+<img src="{{ asset(config('logos.full_color_dark_wordmark')) }}" alt="STAK" {{ $attributes }} />

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STAK — Product, Features &amp; Effort Report</title>
+<style>
+  :root{ --accent:#e85416; --ink:#18181b; --muted:#52525b; --line:#e4e4e7; --bg:#fafafa; }
+  *{ box-sizing:border-box; }
+  @page{ size:A4; margin:16mm 14mm; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Inter Tight","Segoe UI",Arial,sans-serif;
+    color:var(--ink); font-size:10.5pt; line-height:1.5; background:#fff;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .wrap{ max-width:900px; margin:0 auto; padding:28px 24px 40px; }
+  h1{ font-size:24pt; font-weight:600; letter-spacing:-.02em; margin:0 0 4px; }
+  .sub{ color:var(--muted); font-size:11pt; margin:0 0 6px; }
+  .rule{ height:3px; width:64px; background:var(--accent); border-radius:99px; margin:14px 0 26px; }
+  h2{
+    font-size:13.5pt; font-weight:600; letter-spacing:-.01em;
+    margin:30px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line);
+    page-break-after:avoid; break-after:avoid;
+  }
+  h3{ font-size:11.5pt; font-weight:600; margin:18px 0 6px; page-break-after:avoid; break-after:avoid; }
+  p{ margin:0 0 9px; }
+  ul{ margin:0 0 10px; padding-left:18px; }
+  li{ margin:0 0 5px; }
+  code{ font-family:Consolas,"Courier New",monospace; font-size:9.5pt;
+        background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:1px 4px; }
+  table{ width:100%; border-collapse:collapse; margin:0 0 14px; font-size:9.5pt;
+         page-break-inside:avoid; break-inside:avoid; }
+  th,td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th{ background:var(--bg); font-weight:600; }
+  td.num{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tr.total td{ font-weight:700; background:#fff7f3; }
+  .card{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:0 0 12px;
+         page-break-inside:avoid; break-inside:avoid; }
+  .kpis{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 16px; }
+  .kpi{ flex:1 1 150px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--bg); }
+  .kpi b{ display:block; font-size:15pt; font-weight:700; letter-spacing:-.02em; }
+  .kpi span{ font-size:9pt; color:var(--muted); }
+  .pill{ display:inline-block; font-size:8.5pt; font-weight:700; letter-spacing:.03em;
+         padding:2px 8px; border-radius:99px; }
+  .p-crit{ background:rgba(239,68,68,.12); color:#b91c1c; }
+  .p-high{ background:rgba(245,158,11,.14); color:#b45309; }
+  .p-med{ background:rgba(37,99,235,.1); color:#1d4ed8; }
+  .p-low{ background:#f4f4f5; color:#52525b; }
+  .er{ font-family:Consolas,"Courier New",monospace; font-size:9pt; line-height:1.7;
+       background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+       white-space:pre; overflow:hidden; page-break-inside:avoid; break-inside:avoid; }
+  .note{ font-size:9pt; color:var(--muted); }
+  footer{ margin-top:26px; padding-top:10px; border-top:1px solid var(--line);
+          font-size:8.5pt; color:var(--muted); display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>STAK — Product, Features &amp; Effort Report</h1>
+  <p class="sub">Minimalist CRM for freelancers, studios, and small teams</p>
+  <p class="sub">Codebase review · generated 16 Sep 2026</p>
+  <div class="rule"></div>
+
+  <div class="kpis">
+    <div class="kpi"><b>89 SP</b><span>Delivered (Fibonacci, incl. landing)</span></div>
+    <div class="kpi"><b>53 SP</b><span>Hardening remaining</span></div>
+    <div class="kpi"><b>26 SP</b><span>Next features remaining</span></div>
+    <div class="kpi"><b>6</b><span>Domain models</span></div>
+  </div>
+
+  <h2>1. Snapshot</h2>
+  <table>
+    <tr><th style="width:26%">Attribute</th><th>Value</th></tr>
+    <tr><td>Product</td><td>Minimalist CRM for freelancers, studios, and small teams</td></tr>
+    <tr><td>Positioning</td><td>“People, projects, tasks, and money — nothing more.” Speed over features, clarity over complexity.</td></tr>
+    <tr><td>Stack</td><td>Laravel 13.x / PHP 8.3 · Blade + Breeze · Alpine.js 3 · Bootstrap 5.3 · Vite 5 · SCSS + Tailwind (landing)</td></tr>
+    <tr><td>PDF engine</td><td>barryvdh/laravel-dompdf</td></tr>
+    <tr><td>Database</td><td>SQLite — 16 migrations</td></tr>
+    <tr><td>Quality tooling</td><td>PHPUnit 12 · Laravel Pint</td></tr>
+    <tr><td>UI shell</td><td>Custom SCSS design system (variables, components, pages, plugins) + Icofont; light/dark via <code>data-bs-theme</code> + <code>stak-theme</code> in localStorage</td></tr>
+  </table>
+
+  <h2>2. Domain Model — the four pillars</h2>
+  <div class="er">USER 1 ──&lt; INVOICE (issues)
+CLIENT 1 ──&lt; PROJECT
+CLIENT 1 ──&lt; INVOICE   (billed)
+PROJECT 1 ──&lt; TASK
+INVOICE 1 ──&lt; INVOICE_ITEM (line items)
+INVOICE 1 ──&lt; PAYMENT    (settled by)
+CLIENT 1 ──&lt; TASK        (via project)</div>
+  <p class="note">Six Eloquent models: <code>User</code>, <code>Client</code>, <code>Project</code>, <code>Task</code> (soft deletes), <code>Invoice</code> (+ <code>InvoiceItem</code>), <code>Payment</code> (soft deletes).</p>
+
+  <h2>3. Feature Inventory</h2>
+
+  <h3>3.1 Authentication &amp; Studio Profile</h3>
+  <ul>
+    <li>Full Breeze flow: login, register, forgot/reset password, confirm password, email verification prompts.</li>
+    <li>Profile: name, email, avatar upload, <b>studio logo upload</b>, <code>brand_name</code>, <code>brand_address</code>, <code>brand_phone</code>, <code>currency</code>, <code>tax_id</code>, <code>bank_details</code>; account deletion with password confirmation.</li>
+    <li><code>User</code> helpers: <code>avatarUrl()</code> (ui-avatars fallback, brand #e85416), <code>logoUrl()</code>, <code>logoPath()</code> (PDF embed), <code>brandInitials()</code> (max 2 letters), <code>currencyCode()</code> (defaults <b>MAD</b>).</li>
+    <li><code>AppServiceProvider</code> view composer injects <code>staxNotifications</code> + unread count into <code>layouts.app</code>.</li>
+  </ul>
+
+  <h3>3.2 Clients</h3>
+  <ul>
+    <li>CRUD, paginated index (15), search by name/email/company.</li>
+    <li><code>withCount(['projects','invoices'])</code>; show eager-loads <code>invoices.payments</code>.</li>
+    <li>Fields: <code>name, email, phone, company, address, city, state, zip, tax_id, notes</code>.</li>
+  </ul>
+
+  <h3>3.3 Projects</h3>
+  <ul>
+    <li>CRUD, search by name, filter by status (active / paused / completed / archived).</li>
+    <li><code>withCount(['tasks','tasks as open_tasks_count' =&gt; status != done])</code>.</li>
+    <li>Fields: <code>client_id, name, description, status, budget, starts_on, ends_on</code>.</li>
+  </ul>
+
+  <h3>3.4 Tasks</h3>
+  <ul>
+    <li>CRUD + <b>soft deletes + restore</b> with an “Undo” toast action (<code>tasks.restore</code>).</li>
+    <li>Filters: search by title, status (open / in_progress / done), <code>project_id</code>; ordered by <code>due_on</code>, <code>priority</code>.</li>
+    <li><b>Calendar quick-create</b>: <code>?from=calendar</code> redirects back to the calendar at the task’s due date.</li>
+  </ul>
+
+  <h3>3.5 Invoices — the richest module</h3>
+  <ul>
+    <li>Full resource CRUD, <b>multi-step Invoice Creator</b>, PDF, CSV export, lifecycle actions (<code>write-off</code>, <code>dispute</code>, <code>revert-to-sent</code>).</li>
+    <li><b>Line items</b> (<code>InvoiceItem</code>: description, quantity, unit_price, sort_order).</li>
+    <li><b>Math engine</b>: <code>subtotal()</code> (sum of items, or legacy <code>amount</code>), <code>discountAmount()</code> (clamped), <code>taxAmount()</code> (tax-exempt aware), <code>total()</code> = subtotal − discount + tax; <code>recalculate()</code> persists the total into <code>amount</code>.</li>
+    <li><b>Status derived from payments</b> — <code>syncStatus()</code> → paid / partial / sent; manual statuses (<code>written_off</code>, <code>disputed</code>) are never overwritten.</li>
+    <li><b>Derived overdue</b> (never stored): <code>isOverdue()</code> + <code>displayStatus()</code>.</li>
+    <li>Scopes: <code>overdue</code>, <code>outstanding</code>, <code>disputed</code>, <code>dueSoon</code> (≤ 5 days).</li>
+    <li><b>Payment terms</b> → due date: on_receipt / net_7 / net_15 / net_30 / net_60.</li>
+    <li><b>Numbering</b>: sequential <code>INV-00001</code> from the last number’s suffix.</li>
+    <li>Per-invoice currency override → account currency → MAD.</li>
+  </ul>
+
+  <h3>3.6 Payments</h3>
+  <ul>
+    <li>CRUD + soft deletes + restore (Undo).</li>
+    <li>Syncs invoice status on every create / update / delete / restore.</li>
+    <li>Human status messages via <code>match (displayStatus())</code>; supports <b>partial payments</b> and balance reporting.</li>
+  </ul>
+
+  <h3>3.7 Dashboard</h3>
+  <ul>
+    <li>5 interactive stat cards (clients, active projects, open tasks, outstanding + disputed badge, revenue) with hover lift, accent glow, arrow, icon nudge; revenue card has a <b>7-day SVG sparkline</b>.</li>
+    <li><b>Stax Insight</b> banner — priority: overdue alert → milestone celebration → idle tip; session-dismissible keyed by state so a changed count resurfaces.</li>
+    <li><b>Milestones</b>: first invoice paid, 5th client (24 h windows).</li>
+    <li>Due-soon alert banner (Alpine dismiss).</li>
+    <li>Overdue invoices table (top 5) with inline “Record Payment”.</li>
+    <li>Calendar week widget + skeleton loading state.</li>
+  </ul>
+
+  <h3>3.8 Calendar (signature feature)</h3>
+  <ul>
+    <li>Month / week views, Monday-first, month grid with leading/trailing days.</li>
+    <li>Aggregates three sources via <code>CalendarItems::forRange</code>: task <code>due_on</code>, invoice <code>due_date</code>, project <code>ends_on</code> → normalized <code>{type, title, subtitle, url, overdue, status}</code>.</li>
+    <li>Filters: type, overdue-only, text search (title + subtitle), type-color legend.</li>
+    <li>Month view: day dots + JSON day-panel payload; week view: full chips (via <code>calendar-week</code> component).</li>
+    <li><code>overdueCount()</code> combines past-due tasks + overdue invoices.</li>
+  </ul>
+
+  <h3>3.9 Command Palette</h3>
+  <ul>
+    <li>⌘K / Ctrl+K modal, 200 ms debounced <code>fetch('/search')</code>.</li>
+    <li>Groups: Clients (name/email), Projects (name), Invoices (number) — 6 each.</li>
+  </ul>
+
+  <h3>3.10 Notifications &amp; Tips</h3>
+  <ul>
+    <li><code>StaxNotifications</code>: overdue alert, due-soon alert, 6 rotating productivity tips.</li>
+    <li>Session read-state keyed by content signature; mark-all-read POST + JS DOM update.</li>
+  </ul>
+
+  <h3>3.11 Exports</h3>
+  <ul>
+    <li>CSV streams for clients / projects / tasks / invoices / payments.</li>
+    <li>Invoice <b>PDF</b> (dompdf) with studio logo embedding and brand-initials fallback.</li>
+  </ul>
+
+  <h3>3.12 Landing Page</h3>
+  <ul>
+    <li>Hero with layered product mockup (calendar back layer + floating invoice card + sync card), animated brand aurora behind the stats strip, calendar showcase, 4-pillar features, 3-step workflow, animated invoicing flow, testimonials, pricing, FAQ, final CTA, footer.</li>
+    <li>Vanilla-JS demos: mini calendar, week strip, invoice automation flow.</li>
+  </ul>
+
+  <h3>3.13 UI Infrastructure</h3>
+  <ul>
+    <li>Components: toast, modal, dropdown, status-badge, skeleton, empty-state, command-palette, notifications, calendar-week, table-actions, inputs/buttons.</li>
+    <li>Alpine <code>toast</code> store; theme toggle; Icofont icon set; full SCSS component library.</li>
+  </ul>
+
+  <h2>4. Effort Points — Delivered</h2>
+  <p class="note">Fibonacci story points, relative sizing calibrated to a solo / small-team velocity.</p>
+  <table>
+    <tr><th>Module</th><th>Scope delivered</th><th class="num">SP</th></tr>
+    <tr><td>Auth + Studio Profile</td><td>Breeze flow, uploads, branding, currency</td><td class="num">5</td></tr>
+    <tr><td>Clients</td><td>CRUD + search + counts</td><td class="num">2</td></tr>
+    <tr><td>Projects</td><td>CRUD + filters + task counts</td><td class="num">3</td></tr>
+    <tr><td>Tasks</td><td>CRUD + soft delete/restore/undo + calendar quick-create</td><td class="num">5</td></tr>
+    <tr><td>Invoices — core</td><td>CRUD + line items + math engine + terms + currency</td><td class="num">8</td></tr>
+    <tr><td>Invoice Creator</td><td>Multi-step Alpine form + live preview</td><td class="num">8</td></tr>
+    <tr><td>Invoice lifecycle</td><td>Status sync, overdue, write-off/dispute/revert, scopes</td><td class="num">8</td></tr>
+    <tr><td>Payments</td><td>CRUD + soft delete/restore + invoice status sync</td><td class="num">5</td></tr>
+    <tr><td>Dashboard</td><td>Stats, sparkline, insight, milestones, alerts, overdue table</td><td class="num">8</td></tr>
+    <tr><td>Calendar</td><td>Month/week aggregation, filters, day panel, week widget</td><td class="num">8</td></tr>
+    <tr><td>Command Palette</td><td>⌘K modal + debounced search</td><td class="num">3</td></tr>
+    <tr><td>Notifications</td><td>Alerts + tips + read-state</td><td class="num">3</td></tr>
+    <tr><td>Exports</td><td>5 CSV streams + PDF (logo embed)</td><td class="num">5</td></tr>
+    <tr><td>UI kit / SCSS / theme</td><td>Components, toast store, design system</td><td class="num">5</td></tr>
+    <tr><td>Landing page</td><td>Hero + 10 sections + vanilla-JS demos + aurora</td><td class="num">13</td></tr>
+    <tr class="total"><td colspan="2">Total delivered</td><td class="num">≈ 89</td></tr>
+  </table>
+  <p class="note">Rough T-shirt sizing: <b>XL</b> epic. At ~8–10 SP per sprint for one developer, that is <b>~9–11 sprints</b> of net build effort (excluding discovery, QA, deployment).</p>
+
+  <h2>5. Effort Points — Remaining</h2>
+  <table>
+    <tr><th style="width:34%">Item</th><th>Type</th><th class="num">SP</th><th>Priority</th></tr>
+    <tr><td>Per-user data scoping — no <code>user_id</code> on clients/projects/tasks/invoices/payments; every model is global</td><td>Architecture</td><td class="num">21</td><td><span class="pill p-crit">CRITICAL</span></td></tr>
+    <tr><td>Invoice numbering race — <code>nextNumber()</code> reads last suffix with no lock / unique index, duplicated in 2 controllers</td><td>Correctness</td><td class="num">3</td><td><span class="pill p-high">HIGH</span></td></tr>
+    <tr><td>Client address fields unvalidated — <code>address/city/state/zip</code> are fillable + migrated + written by the creator, but missing from <code>ClientController</code> rules</td><td>Bug</td><td class="num">1</td><td><span class="pill p-med">MEDIUM</span></td></tr>
+    <tr><td>Domain test coverage — invoice math, scopes, payment status sync, due-date derivation</td><td>Quality</td><td class="num">8</td><td><span class="pill p-high">HIGH</span></td></tr>
+    <tr><td>Payment reminders — insight says “Send reminder” but no mail/notification delivery exists</td><td>Feature</td><td class="num">8</td><td><span class="pill p-high">HIGH</span></td></tr>
+    <tr><td>Invoice email delivery/tracking — <code>sent_at</code> is captured but nothing is sent</td><td>Feature</td><td class="num">5</td><td><span class="pill p-high">HIGH</span></td></tr>
+    <tr><td>Export chunking + scoping — <code>-&gt;get()</code> loads all rows; no tenant filter</td><td>Perf / Security</td><td class="num">3</td><td><span class="pill p-med">MEDIUM</span></td></tr>
+    <tr><td>Command palette gaps — no tasks; invoices only searchable by number, not client</td><td>UX</td><td class="num">2</td><td><span class="pill p-med">MEDIUM</span></td></tr>
+    <tr><td>Fake skeleton delay — dashboard uses a hardcoded 500 ms <code>setTimeout</code></td><td>UX / Perf</td><td class="num">1</td><td><span class="pill p-low">LOW</span></td></tr>
+    <tr><td><code>auth:sanctum</code> referenced in <code>routes/api.php</code> but Sanctum is not installed</td><td>Bug</td><td class="num">1</td><td><span class="pill p-low">LOW</span></td></tr>
+    <tr><td>Unpinned dompdf (<code>"*"</code>) — non-deterministic installs</td><td>Build</td><td class="num">1</td><td><span class="pill p-low">LOW</span></td></tr>
+    <tr><td>Landing SEO meta — description still says “35+ premium HTML templates”</td><td>Content</td><td class="num">1</td><td><span class="pill p-low">LOW</span></td></tr>
+    <tr><td>Duplicated <code>PAYMENT_TERMS_DAYS</code> + due-date logic across two controllers → extract to a value object</td><td>Refactor</td><td class="num">3</td><td><span class="pill p-med">MEDIUM</span></td></tr>
+    <tr><td>Recurring invoices</td><td>Feature</td><td class="num">8</td><td><span class="pill p-med">MEDIUM</span></td></tr>
+    <tr><td>Reports / analytics page</td><td>Feature</td><td class="num">5</td><td><span class="pill p-med">MEDIUM</span></td></tr>
+    <tr><td>Client portal</td><td>Feature</td><td class="num">13</td><td><span class="pill p-low">LOW</span></td></tr>
+    <tr class="total"><td colspan="2">Subtotal — hardening only (items 1–13)</td><td class="num">≈ 53</td><td></td></tr>
+    <tr class="total"><td colspan="2">Subtotal — including new features</td><td class="num">≈ 79</td><td></td></tr>
+  </table>
+
+  <h2>6. Architecture Observations &amp; Risks</h2>
+
+  <h3>Strengths</h3>
+  <ul>
+    <li>Clean separation: thin controllers, fat models with domain methods (<code>Invoice</code> math / scopes / sync), reusable <code>App\Support</code> helpers (<code>CalendarItems</code>, <code>StaxTips</code>, <code>StaxNotifications</code>).</li>
+    <li>Consistent UX patterns: toast with undo, soft deletes + restore, session-keyed dismissible insights, skeleton loaders, command palette.</li>
+    <li>Strong design system: one accent (#e85416), consistent layered shadows and radii across landing and app.</li>
+  </ul>
+
+  <h3>Risks</h3>
+  <ol>
+    <li><b>Single-tenant assumption is baked in.</b> No <code>user_id</code> foreign keys anywhere in the domain. <code>CommandPaletteController</code> and <code>ExportController</code> return global data. If STAK is ever multi-user, this is a schema-wide migration plus every query change — the single largest remaining effort item.</li>
+    <li><b>Invoice <code>amount</code> is dual-purpose</b> (legacy single value <i>and</i> persisted computed total). <code>recalculate()</code> keeps it coherent, but the field’s meaning is overloaded.</li>
+    <li><b>Numbering has no concurrency guard</b> — two simultaneous invoice creations can collide; no DB unique index on <code>number</code>.</li>
+    <li><b>Invoice numbering is global, not per-studio</b> — sequences are not scoped to a user.</li>
+    <li><b>Export / PDF have no authorization scoping</b>, so they inherit risk #1.</li>
+    <li><b>Email is entirely missing</b> — the product implies reminders and invoice delivery; neither exists yet.</li>
+  </ol>
+
+  <h2>7. Recommendations (ordered)</h2>
+  <ol>
+    <li>Add <code>user_id</code> (or <code>studio_id</code>) to all five domain tables + a global scope / policy layer — do this <b>before</b> adding more features, or the debt compounds.</li>
+    <li>Add a unique index on <code>(user_id, number)</code> and wrap <code>nextNumber()</code> in a transaction with <code>lockForUpdate()</code>.</li>
+    <li>Extract shared invoice logic (<code>PAYMENT_TERMS_DAYS</code>, due-date derivation, numbering) into a single service / value object.</li>
+    <li>Fix the client address validation gap (1 SP win).</li>
+    <li>Write domain tests for <code>Invoice</code> (math, scopes, overdue) and <code>Payment</code> (status sync) — highest ROI coverage.</li>
+    <li>Implement email: invoice delivery (uses existing <code>sent_at</code>) and payment reminders (closes the Stax Insight CTA loop).</li>
+    <li>Remove the fake skeleton delay; drive loading from real request state.</li>
+    <li>Pin dompdf and install / remove Sanctum to match <code>routes/api.php</code>.</li>
+  </ol>
+
+  <div class="card">
+    <b>Bottom line.</b> ~89 SP of working product already delivered across 13 feature areas; ~53 SP of hardening and ~26 SP of obvious next features remain. The dominant risk is the missing per-user data scoping — addressing it early is cheaper than any feature work.
+  </div>
+
+  <footer>
+    <span>STAK — Product, Features &amp; Effort Report</span>
+    <span>16 Sep 2026</span>
+  </footer>
+</div>
+</body>
+</html>

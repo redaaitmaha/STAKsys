@@ -1,0 +1,306 @@
+// Deadline calendar
+
+:root {
+    --cal-task: #{$primary};        // accent
+    --cal-invoice: #{$warning};      // amber
+    --cal-project: #{$danger};      // red
+    --cal-overdue: #{$danger};      // red
+}
+
+.cal-search {
+    padding-left: 2.1rem;
+}
+
+// 7-column grid shared by month cells and week columns
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-head-row {
+    border-bottom: 1px solid var(--#{$prefix}border-color);
+
+    .cal-dow {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--#{$prefix}secondary-color);
+    }
+}
+
+// Month view ----------------------------------------------------------------
+
+.cal-month {
+    border: 1px solid var(--#{$prefix}border-color);
+    border-radius: var(--#{$prefix}border-radius);
+    overflow: hidden;
+}
+
+.cal-cells-row {
+    & + .cal-cells-row {
+        border-top: 1px solid var(--#{$prefix}border-color);
+    }
+}
+
+.cal-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px 8px;
+    min-height: 72px;
+    background-color: transparent;
+    border: 0;
+    color: var(--#{$prefix}body-color);
+    transition: background-color .15s ease-in-out;
+
+    &:hover {
+        background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--#{$prefix}primary);
+        outline-offset: -2px;
+    }
+
+    &.cal-out .cal-daynum {
+        color: var(--#{$prefix}secondary-color);
+        opacity: .5;
+    }
+
+    &.cal-today {
+        background-color: rgba($primary, 6%);
+        box-shadow: inset 0 0 0 2px rgba($primary, 55%);
+
+        .cal-daynum {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: $primary;
+            color: $white;
+            font-weight: 600;
+        }
+    }
+}
+
+.cal-daynum {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.cal-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    justify-content: center;
+    align-content: flex-start;
+    max-width: 100%;
+}
+
+.cal-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--cal-task);
+    flex-shrink: 0;
+}
+
+.cal-dot-overdue {
+    background-color: var(--cal-overdue);
+    box-shadow: 0 0 0 2px rgba(var(--#{$prefix}danger-rgb), .2);
+}
+
+.cal-more {
+    font-size: 9px;
+    color: var(--#{$prefix}secondary-color);
+    line-height: 1;
+}
+
+// Day detail panel (month view) ---------------------------------------------
+
+.cal-day-panel {
+    background-color: rgba($primary, 2%);
+    border-radius: var(--#{$prefix}border-radius);
+    padding: 12px 16px 16px;
+}
+
+// Week view -----------------------------------------------------------------
+
+.cal-scroll {
+    border: 1px solid var(--#{$prefix}border-color);
+    border-radius: var(--#{$prefix}border-radius);
+    overflow-x: auto;
+}
+
+.cal-grid-week {
+    min-width: 700px;
+}
+
+.cal-week-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 420px;
+    background-color: transparent;
+
+    & + .cal-week-col {
+        border-left: 1px solid var(--#{$prefix}border-color);
+    }
+
+    &.cal-today {
+        background-color: rgba($primary, 6%);
+        box-shadow: inset 0 0 0 2px rgba($primary, 55%);
+
+        .cal-week-head {
+            color: $primary;
+        }
+    }
+}
+
+.cal-week-head {
+    border-bottom: 1px solid var(--#{$prefix}border-color);
+}
+
+.cal-week-items {
+    flex-grow: 1;
+    align-content: flex-start;
+}
+
+.cal-week-empty {
+    opacity: .5;
+}
+
+// Chips (week view + day panel) ----------------------------------------------
+
+.cal-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: calc(var(--#{$prefix}border-radius) - 2px);
+    text-decoration: none;
+    color: var(--#{$prefix}body-color);
+    background-color: color-mix(in srgb, var(--chip-color) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chip-color) 35%, transparent);
+    transition: background-color .15s ease-in-out, border-color .15s ease-in-out, transform .15s ease-out;
+    min-width: 0;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--chip-color) 16%, transparent);
+        border-color: color-mix(in srgb, var(--chip-color) 60%, transparent);
+        transform: translateY(-1px);
+    }
+
+    .cal-chip-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: calc(var(--#{$prefix}border-radius) - 2px);
+        background-color: color-mix(in srgb, var(--chip-color) 18%, transparent);
+        color: var(--chip-color);
+        font-size: 13px;
+        flex-shrink: 0;
+
+        i { line-height: 1; }
+    }
+
+    .cal-chip-text {
+        min-width: 0;
+
+        .fw-medium { color: var(--#{$prefix}body-color); }
+        .opacity-75 { color: var(--#{$prefix}secondary-color); }
+    }
+
+    .cal-chip-flag {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--cal-overdue);
+        background-color: rgba(var(--#{$prefix}danger-rgb), .12);
+        padding: 2px 6px;
+        border-radius: var(--#{$prefix}border-radius-pill);
+        flex-shrink: 0;
+    }
+}
+
+.cal-chip-overdue {
+    // Overdue items keep the red chip regardless of type
+    --chip-color: var(--cal-overdue);
+}
+
+.cal-add {
+    color: var(--#{$prefix}secondary-color);
+    border: 1px dashed var(--#{$prefix}border-color) !important;
+    border-radius: calc(var(--#{$prefix}border-radius) - 2px);
+    opacity: .6;
+    transition: opacity .15s ease-in-out;
+
+    &:hover { opacity: 1; }
+}
+
+// Dashboard-embedded week widget --------------------------------------------
+
+.cal-widget {
+    .cal-week-col { min-height: 240px; }
+    .cal-week-head { padding: 6px 0; }
+    .cal-week-items { gap: 6px !important; padding: 8px !important; }
+    .cal-grid-week { min-width: 0; } // no horizontal scroll inside the card
+}
+
+.cal-widget-grid {
+    @media (max-width: 767.98px) { min-width: 640px; }
+    @media (max-width: 1199.98px) { min-width: 700px; }
+}
+
+.cal-chip-sm {
+    padding: 5px 7px;
+    gap: 6px;
+
+    .cal-chip-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 11px;
+    }
+
+    .cal-chip-text .fw-medium { font-size: 12px; }
+    .cal-chip-sub { font-size: 10px; color: var(--#{$prefix}secondary-color); }
+}
+
+.cal-more-link {
+    color: var(--#{$prefix}secondary-color);
+    text-decoration: none;
+
+    &:hover { color: var(--#{$prefix}primary); }
+}
+
+.cal-legend-sm .cal-dot {
+    width: 6px;
+    height: 6px;
+}
+
+// Dark theme ----------------------------------------------------------------
+
+html[data-bs-theme="dark"] {
+    .cal-cell.cal-today,
+    .cal-week-col.cal-today {
+        background-color: rgba($primary, 14%);
+    }
+
+    .cal-day-panel {
+        background-color: rgba($primary, 6%);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .cal-cell { min-height: 56px; }
+    .cal-week-col { min-height: 320px; }
+    .cal-grid-week { min-width: 640px; }
+}

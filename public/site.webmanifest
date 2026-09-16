@@ -1,0 +1,17 @@
+{
+    "name": "STAK",
+    "short_name": "STAK",
+    "description": "Minimalist CRM for freelancers & small teams",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#e85416",
+    "icons": [
+        {
+            "src": "/assets/logos/stak-logo-icon-color.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
