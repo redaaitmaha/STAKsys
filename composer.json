@@ -46,7 +46,9 @@
             "@php artisan key:generate --ansi",
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
-        ]
+        ],
+        "test": "@php artisan test",
+        "test:mysql": "@php artisan test --configuration=phpunit.mysql.xml"
     },
     "extra": {
         "laravel": {
