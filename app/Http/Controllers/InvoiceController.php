@@ -13,7 +13,6 @@ use Illuminate\View\View;
 
 class InvoiceController extends Controller
 {
-
     public function index(Request $request): View
     {
         $statuses = ['draft', 'sent', 'partial', 'paid', 'overdue', 'due_soon', 'written_off', 'disputed'];

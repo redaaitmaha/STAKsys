@@ -33,9 +33,10 @@ class InvoiceStatusTest extends TestCase
     private function makeInvoice(array $attributes = []): Invoice
     {
         $seq = (Invoice::max('id') ?? 0) + 1;
+
         return Invoice::create(array_merge([
             'client_id' => $this->client->id,
-            'number' => 'INV-' . str_pad((string) $seq, 5, '0', STR_PAD_LEFT),
+            'number' => 'INV-'.str_pad((string) $seq, 5, '0', STR_PAD_LEFT),
             'status' => Invoice::STATUS_SENT,
             'issue_date' => today()->subMonth(),
             'due_date' => today()->addWeek(),

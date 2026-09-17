@@ -115,5 +115,4 @@ class InvoiceCreatorController extends Controller
         return redirect()->route('invoices.show', $invoice)
             ->with('toast', ['message' => "Invoice {$invoice->number} created.", 'variant' => 'success']);
     }
-
 }

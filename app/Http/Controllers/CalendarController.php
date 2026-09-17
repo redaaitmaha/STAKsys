@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use App\Support\CalendarItems;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -44,7 +45,7 @@ class CalendarController extends Controller
 
         $byDay = $items->groupBy('date');
 
-        $weeks = new Collection();
+        $weeks = new Collection;
         $cursor = $rangeStart->copy();
         while ($cursor->lte($rangeEnd)) {
             $week = [];
@@ -52,7 +53,7 @@ class CalendarController extends Controller
                 $week[] = [
                     'date' => $cursor->copy(),
                     'inMonth' => $view === 'week' || $cursor->isSameMonth($date),
-                    'items' => $byDay->get($cursor->format('Y-m-d'), new Collection()),
+                    'items' => $byDay->get($cursor->format('Y-m-d'), new Collection),
                 ];
                 $cursor->addDay();
             }
@@ -70,7 +71,7 @@ class CalendarController extends Controller
             'overdueOnly' => $overdueOnly,
             // Keep the focused day across a validation-error round trip.
             'focusedDate' => old('focused') ?: $request->focused ?: $date->format('Y-m-d'),
-            'projects' => \App\Models\Project::orderBy('name')->get(),
+            'projects' => Project::orderBy('name')->get(),
         ]);
     }
 }

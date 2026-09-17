@@ -34,7 +34,7 @@ class CalendarItems
      */
     public static function forRange(Carbon $rangeStart, Carbon $rangeEnd, ?string $typeFilter = null): Collection
     {
-        $items = new Collection();
+        $items = new Collection;
 
         if ($typeFilter === null || $typeFilter === 'task') {
             $tasks = Task::with('project.client')

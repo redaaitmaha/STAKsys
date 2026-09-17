@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Invoice extends Model
 {
     use BelongsToUser;
+
     public const STATUS_DRAFT = 'draft';
 
     public const STATUS_SENT = 'sent';
