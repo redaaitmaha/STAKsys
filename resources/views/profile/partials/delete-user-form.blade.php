@@ -22,6 +22,6 @@
 
     <x-slot name="footer">
         <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'confirm-user-deletion')">Cancel</button>
-        <button type="submit" form="delete-account-form" class="btn btn-danger"><i class="icofont-trash me-1"></i> Delete Account</button>
+        <x-ui.submit-button form="delete-account-form" variant="danger" icon="trash" label="Delete Account" saving-label="Deleting…" />
     </x-slot>
 </x-modal>

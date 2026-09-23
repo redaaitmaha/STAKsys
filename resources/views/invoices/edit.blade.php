@@ -1,5 +1,5 @@
 <x-app-layout>
-    @section('title', 'Edit Invoice')
+    @section('title', 'Edit Invoice — {{ $invoice->number }}')
 
     <x-slot name="header">
         <h4 class="mb-0 fw-semibold">Edit Invoice — {{ $invoice->number }}</h4>
@@ -38,56 +38,7 @@
                 @csrf
                 @method('PUT')
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="client_id" class="form-label">Client <span class="text-danger">*</span></label>
-                        <select id="client_id" name="client_id" required class="form-select @error('client_id') is-invalid @enderror">
-                            @foreach ($clients as $client)
-                                <option value="{{ $client->id }}" @selected(old('client_id', $invoice->client_id) == $client->id)>{{ $client->name }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('client_id')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="status" class="form-label">Status</label>
-                        <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                            @foreach (['draft', 'sent', 'paid'] as $status)
-                                <option value="{{ $status }}" @selected(old('status', $invoice->status) === $status)>{{ ucfirst($status) }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('status')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="issue_date" class="form-label">Issue date <span class="text-danger">*</span></label>
-                        <input id="issue_date" name="issue_date" type="date" value="{{ old('issue_date', $invoice->issue_date->format('Y-m-d')) }}" required
-                               x-model="issueDate"
-                               class="form-control"
-                               :class="{{ $errors->has('issue_date') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                        <x-input-error :messages="$errors->get('issue_date')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="due_date" class="form-label">Due date</label>
-                        <input id="due_date" name="due_date" type="date" value="{{ old('due_date', $invoice->due_date?->format('Y-m-d')) }}"
-                               x-model="dueDate"
-                               @input="dueTouched = true"
-                               @blur="dueTouched = true"
-                               class="form-control"
-                               :class="(dueTouched && dueDateError) || {{ $errors->has('due_date') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                        <div x-show="dueTouched && dueDateError" class="text-danger small mt-1" x-text="dueDateError"></div>
-                        <div class="form-text text-muted fs-12">Optional — auto-set from payment terms if blank.</div>
-                        <x-input-error :messages="$errors->get('due_date')" />
-                    </div>
-
-                    <input type="hidden" name="amount" value="{{ old('amount', (string) $invoice->amount) }}">
-
-                    @include('invoices.partials.line-items')
-
-                    <div class="col-12">
-                        <label for="notes" class="form-label">Notes</label>
-                        <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes', $invoice->notes) }}</textarea>
-                        <x-input-error :messages="$errors->get('notes')" />
-                    </div>
-                </div>
+                @include('invoices.partials.form', ['withLineItems' => true])
             </form>
 
             <x-slot name="footer">
@@ -95,7 +46,7 @@
                     <i class="icofont-trash me-1"></i> Delete
                 </button>
                 <a href="{{ route('invoices.show', $invoice) }}" class="btn btn-light">Cancel</a>
-                <button type="submit" form="edit-invoice-form" class="btn btn-primary"><i class="icofont-save me-1"></i> Update Invoice</button>
+                <x-ui.submit-button form="edit-invoice-form" label="Update Invoice" />
             </x-slot>
         </x-modal>
 
@@ -113,7 +64,7 @@
 
             <x-slot name="footer">
                 <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'deleteInvoice')">Cancel</button>
-                <button type="submit" form="delete-invoice-form" class="btn btn-danger"><i class="icofont-trash me-1"></i> Delete Invoice</button>
+                <x-ui.submit-button form="delete-invoice-form" variant="danger" icon="trash" label="Delete Invoice" saving-label="Deleting…" />
             </x-slot>
         </x-modal>
     </div>

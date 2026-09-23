@@ -4,6 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="stak-unread-url" content="{{ auth()->check() ? route('messages.unread-count') : '' }}">
+        <meta name="stak-viewer" data-channel="app.user.{{ auth()->id() }}" content="">
         <title>{{ config('app.name', 'STAK') }} — @yield('title', 'Dashboard')</title>
         <script>
             (function () {
@@ -44,13 +46,17 @@
                             </button>
                         </li>
                         <li class="topbar-item">
-                            <span class="nav-link nav-icon" role="button" id="light-dark-mode" onclick="toggleTheme()">
-                                <i class="icofont-moon light-mode"></i>
-                                <i class="icofont-sun dark-mode"></i>
-                            </span>
+                            <button type="button" class="nav-link nav-icon bg-transparent border-0" id="light-dark-mode" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                                <i class="icofont-moon light-mode" aria-hidden="true"></i>
+                                <i class="icofont-sun dark-mode" aria-hidden="true"></i>
+                            </button>
                         </li>
                         <li class="topbar-item">
-                            <x-notifications :notifications="$staxNotifications" :unreadCount="$staxUnreadCount" />
+                            <x-notifications
+                                :notifications="$staxNotifications"
+                                :unreadCount="$staxUnreadCount"
+                                :unreadMessages="$unreadMessages ?? 0"
+                            />
                         </li>
                         <li class="topbar-item">
                             <div class="dropdown topbar-item">
@@ -63,7 +69,7 @@
                                             <img src="{{ Auth::user()->avatarUrl() }}" alt="avatar" class="thumb-md rounded-circle" />
                                         </div>
                                         <div class="flex-grow-1 ms-2 text-truncate align-self-center">
-                                            <h6 class="my-0 fw-medium text-dark fs-13">{{ Auth::user()->name }}</h6>
+                                            <h6 class="my-0 fw-medium text-body fs-13">{{ Auth::user()->name }}</h6>
                                             <small class="text-muted mb-0">{{ Auth::user()->email }}</small>
                                         </div>
                                     </div>
@@ -97,17 +103,11 @@
                 <div class="startbar-collapse" id="startbarCollapse">
                     <div class="d-flex align-items-start flex-column w-100">
                         <ul class="navbar-nav mb-auto w-100">
-                            <li class="menu-label"><span>Menu</span></li>
+                            <li class="menu-label"><span>Workspace</span></li>
                             <li class="nav-item">
                                 <a href="{{ route('dashboard') }}" class="nav-link @if(request()->routeIs('dashboard')) active @endif">
                                     <i class="menu-icon icofont-dashboard"></i>
                                     <span>Dashboard</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('clients.index') }}" class="nav-link @if(request()->routeIs('clients.*')) active @endif">
-                                    <i class="menu-icon icofont-users"></i>
-                                    <span>Clients</span>
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -123,6 +123,33 @@
                                 </a>
                             </li>
                             <li class="nav-item">
+                                <a href="{{ route('calendar.index') }}" class="nav-link @if(request()->routeIs('calendar.*')) active @endif">
+                                    <i class="menu-icon icofont-ui-calendar"></i>
+                                    <span>Calendar</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-label mt-2"><span>Client-Facing</span></li>
+                            <li class="nav-item">
+                                <a href="{{ route('clients.index') }}" class="nav-link @if(request()->routeIs('clients.*')) active @endif">
+                                    <i class="menu-icon icofont-users"></i>
+                                    <span>Clients</span>
+                                </a>
+                            </li>
+                            <li class="nav-item position-relative">
+                                <a href="{{ route('messages.index') }}" class="nav-link @if(request()->routeIs('messages.*')) active @endif">
+                                    <i class="menu-icon icofont-envelope"></i>
+                                    <span>Messages</span>
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill ms-auto nav-unread-badge"
+                                          data-message-badge
+                                          @if (($unreadMessages ?? 0) === 0) style="display: none;" @endif>
+                                        {{ ($unreadMessages ?? 0) > 99 ? '99+' : ($unreadMessages ?? 0) }}
+                                    </span>
+                                </a>
+                            </li>
+
+                            <li class="menu-label mt-2"><span>Finance</span></li>
+                            <li class="nav-item">
                                 <a href="{{ route('invoices.index') }}" class="nav-link @if(request()->routeIs('invoices.*')) active @endif">
                                     <i class="menu-icon icofont-bill"></i>
                                     <span>Invoices</span>
@@ -132,12 +159,6 @@
                                 <a href="{{ route('payments.index') }}" class="nav-link @if(request()->routeIs('payments.*')) active @endif">
                                     <i class="menu-icon icofont-credit-card"></i>
                                     <span>Payments</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('calendar.index') }}" class="nav-link @if(request()->routeIs('calendar.*')) active @endif">
-                                    <i class="menu-icon icofont-ui-calendar"></i>
-                                    <span>Calendar</span>
                                 </a>
                             </li>
                         </ul>
@@ -181,6 +202,7 @@
 
         <x-toast />
         <x-command-palette />
+        <x-ui.delete-confirm description="This action cannot be undone." />
 
         <script>
             window.__stakFlash = @json(session('toast'));

@@ -34,52 +34,7 @@
                 @csrf
                 @method('PUT')
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="invoice_id" class="form-label">Invoice <span class="text-danger">*</span></label>
-                        <select id="invoice_id" name="invoice_id" required class="form-select @error('invoice_id') is-invalid @enderror">
-                            @foreach ($invoices as $invoice)
-                                <option value="{{ $invoice->id }}" @selected(old('invoice_id', $payment->invoice_id) == $invoice->id)>
-                                    {{ $invoice->number }} — {{ $invoice->client->name }} ({{ number_format($invoice->amount, 2) }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('invoice_id')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="amount" class="form-label">Amount <span class="text-danger">*</span></label>
-                        <input id="amount" name="amount" type="number" step="0.01" min="0.01" value="{{ old('amount', $payment->amount) }}" required autofocus
-                               x-model="amount"
-                               @input="amountTouched = true"
-                               @blur="amountTouched = true"
-                               class="form-control"
-                               :class="(amountTouched && amountError) || {{ $errors->has('amount') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                        <div x-show="amountTouched && amountError" class="text-danger small mt-1" x-text="amountError"></div>
-                        <x-input-error :messages="$errors->get('amount')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="paid_on" class="form-label">Paid on <span class="text-danger">*</span></label>
-                        <input id="paid_on" name="paid_on" type="date" value="{{ old('paid_on', $payment->paid_on->format('Y-m-d')) }}" required
-                               x-model="paidOn"
-                               @input="paidOnTouched = true"
-                               @blur="paidOnTouched = true"
-                               class="form-control"
-                               :class="(paidOnTouched && paidOnError) || {{ $errors->has('paid_on') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                        <div x-show="paidOnTouched && paidOnError" class="text-danger small mt-1" x-text="paidOnError"></div>
-                        <x-input-error :messages="$errors->get('paid_on')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label for="method" class="form-label">Method</label>
-                        <input id="method" name="method" type="text" value="{{ old('method', $payment->method) }}"
-                               class="form-control @error('method') is-invalid @enderror">
-                        <x-input-error :messages="$errors->get('method')" />
-                    </div>
-                    <div class="col-12">
-                        <label for="notes" class="form-label">Notes</label>
-                        <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes', $payment->notes) }}</textarea>
-                        <x-input-error :messages="$errors->get('notes')" />
-                    </div>
-                </div>
+                @include('payments.partials.form')
             </form>
 
             <x-slot name="footer">
@@ -90,8 +45,8 @@
                         <i class="icofont-trash me-1"></i> Delete
                     </button>
                 </form>
-                <a href="{{ route('payments.index') }}" class="btn btn-light">Cancel</a>
-                <button type="submit" form="edit-payment-form" class="btn btn-primary"><i class="icofont-save me-1"></i> Update Payment</button>
+                <a href="{{ route('payments.show', $payment) }}" class="btn btn-light">Cancel</a>
+                <x-ui.submit-button form="edit-payment-form" label="Update Payment" />
             </x-slot>
         </x-modal>
     </div>

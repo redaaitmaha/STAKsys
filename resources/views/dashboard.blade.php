@@ -1,70 +1,12 @@
 <x-app-layout>
     @section('title', 'Dashboard')
 
-    <style>
-        /* Interactive dashboard cards: lift + accent glow + icon nudge on hover */
-        .dash-stat {
-            text-decoration: none;
-            transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease-out;
-            will-change: transform;
-        }
-        .dash-stat:hover {
-            transform: translateY(-4px);
-            box-shadow:
-                0 0 0 1px color-mix(in srgb, var(--dash-accent) 35%, transparent),
-                0 14px 32px -12px color-mix(in srgb, var(--dash-accent) 55%, transparent) !important;
-        }
-        .dash-stat .dash-stat-icon {
-            transition: transform .25s cubic-bezier(.2,.8,.2,1), background-color .25s ease-out;
-        }
-        .dash-stat:hover .dash-stat-icon {
-            transform: scale(1.08) rotate(-3deg);
-            background-color: color-mix(in srgb, var(--dash-accent) 18%, transparent) !important;
-        }
-        .dash-stat .dash-stat-arrow {
-            position: absolute;
-            top: 10px;
-            right: 12px;
-            font-size: 12px;
-            color: var(--dash-accent);
-            opacity: 0;
-            transform: translateX(-4px);
-            transition: opacity .25s ease-out, transform .25s ease-out;
-        }
-        .dash-stat:hover .dash-stat-arrow {
-            opacity: .85;
-            transform: translateX(0);
-        }
-        /* Table cards below: gentle lift + header link slide */
-        .dash-table-card {
-            transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease-out;
-        }
-        .dash-table-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 16px 36px -16px rgba(16,24,40,.18);
-        }
-        .dash-table-card .card-header a {
-            transition: color .2s ease-out, transform .2s ease-out;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .dash-table-card:hover .card-header a {
-            color: #e85416 !important;
-            transform: translateX(2px);
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .dash-stat, .dash-stat .dash-stat-icon, .dash-stat .dash-stat-arrow,
-            .dash-table-card, .dash-table-card .card-header a {
-                transition: none !important;
-            }
-            .dash-stat:hover, .dash-table-card:hover { transform: none !important; }
-        }
-    </style>
-
     <x-slot name="header">
-        <h4 class="mb-0 fw-semibold">Dashboard</h4>
-        <p class="text-muted mb-0">Overview of your business.</p>
+        <x-ui.page-header title="Dashboard" subtitle="Overview of your business.">
+            <x-slot:actions>
+                <x-ui.button href="{{ route('clients.index', ['new' => 1]) }}" icon="plus">New Client</x-ui.button>
+            </x-slot:actions>
+        </x-ui.page-header>
     </x-slot>
 
     @php
@@ -72,6 +14,7 @@
         $trendMax = $hasTrend ? max($revenueTrend) : 1;
         $trendCount = count($revenueTrend);
         $trendPoints = collect($revenueTrend)->map(fn ($v, $i) => ($i * (100 / max($trendCount - 1, 1))) . ',' . (24 - ($v / $trendMax) * 20))->implode(' ');
+        $attentionCount = $overdueInvoices->count() + $dueSoonInvoices->count() + $dueSoonTasks->count() + $unreadMessages;
     @endphp
 
     <div
@@ -100,134 +43,115 @@
                 <x-stax-insight :insight="$staxInsight" />
             @endif
 
-            @if ($dueSoonInvoices->isNotEmpty())
-                <div
-                    x-data="{ dismissed: false }"
-                    x-show="!dismissed"
-                    x-cloak
-                    class="alert alert-warning alert-dismissible fade show d-flex align-items-center gap-2 mb-4"
-                    role="alert"
-                >
-                    <i class="icofont-clock-time fs-5"></i>
-                    <div class="flex-grow-1">
-                        <strong>{{ $dueSoonInvoices->count() }}</strong> invoice{{ $dueSoonInvoices->count() !== 1 ? 's' : '' }} due within 5 days —
-                        <a href="{{ route('invoices.index', ['status' => 'due_soon']) }}" class="alert-link text-decoration-underline">View due invoices</a>
+            {{-- What needs my attention today — above the fold. --}}
+            @if ($attentionCount > 0)
+                <div class="card mb-4 border-warning-subtle">
+                    <div class="card-body py-3">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                            <h5 class="card-title mb-0">
+                                <i class="icofont-clock-time me-1 text-warning" aria-hidden="true"></i>
+                                Needs your attention
+                            </h5>
+                            <span class="badge rounded-pill text-bg-warning">{{ $attentionCount }}</span>
+                        </div>
+                        <div class="row g-2">
+                            @if ($overdueInvoices->isNotEmpty())
+                                <div class="col-md-6 col-xl-3">
+                                    <a href="{{ route('invoices.index', ['status' => 'overdue']) }}" class="d-flex align-items-center gap-2 text-body text-decoration-none p-2 rounded attention-item">
+                                        <i class="icofont-warning-alt text-danger fs-5" aria-hidden="true"></i>
+                                        <span>
+                                            <span class="fw-medium d-block">{{ $overdueInvoices->count() }} overdue invoice{{ $overdueInvoices->count() !== 1 ? 's' : '' }}</span>
+                                            <span class="text-muted fs-12">Chase payment before they age out</span>
+                                        </span>
+                                    </a>
+                                </div>
+                            @endif
+                            @if ($dueSoonInvoices->isNotEmpty())
+                                <div class="col-md-6 col-xl-3">
+                                    <a href="{{ route('invoices.index', ['status' => 'due_soon']) }}" class="d-flex align-items-center gap-2 text-body text-decoration-none p-2 rounded attention-item">
+                                        <i class="icofont-clock-time text-warning fs-5" aria-hidden="true"></i>
+                                        <span>
+                                            <span class="fw-medium d-block">{{ $dueSoonInvoices->count() }} invoice{{ $dueSoonInvoices->count() !== 1 ? 's' : '' }} due within 5 days</span>
+                                            <span class="text-muted fs-12">A nudge now avoids a chase later</span>
+                                        </span>
+                                    </a>
+                                </div>
+                            @endif
+                            @if ($dueSoonTasks->isNotEmpty())
+                                <div class="col-md-6 col-xl-3">
+                                    <a href="{{ route('tasks.index', ['status' => 'open']) }}" class="d-flex align-items-center gap-2 text-body text-decoration-none p-2 rounded attention-item">
+                                        <i class="icofont-tasks text-primary fs-5" aria-hidden="true"></i>
+                                        <span>
+                                            <span class="fw-medium d-block">{{ $dueSoonTasks->count() }} task{{ $dueSoonTasks->count() !== 1 ? 's' : '' }} due this week</span>
+                                            <span class="text-muted fs-12">{{ $dueSoonTasks->first()->title }}</span>
+                                        </span>
+                                    </a>
+                                </div>
+                            @endif
+                            @if ($unreadMessages > 0)
+                                <div class="col-md-6 col-xl-3">
+                                    <a href="{{ route('messages.index') }}" class="d-flex align-items-center gap-2 text-body text-decoration-none p-2 rounded attention-item"
+                                       x-data="{ count: {{ $unreadMessages }} }"
+                                       @stak-attention-bump.window="if ($event.detail.kind === 'unread_messages') count++">
+                                        <i class="icofont-envelope text-success fs-5" aria-hidden="true"></i>
+                                        <span>
+                                            <span class="fw-medium d-block" x-text="count + ' unread message' + (count !== 1 ? 's' : '')">{{ $unreadMessages }} unread message{{ $unreadMessages !== 1 ? 's' : '' }}</span>
+                                            <span class="text-muted fs-12">Clients are waiting on a reply</span>
+                                        </span>
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
                     </div>
-                    <button type="button" class="btn-close" @click="dismissed = true" aria-label="Close"></button>
                 </div>
             @endif
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3 mb-4">
                 <div class="col">
-                    <a href="{{ route('clients.index') }}" class="card h-100 border-0 dash-stat d-block position-relative"
-                       style="--dash-accent: #6366f1; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(99,102,241,.35);">
-                        <i class="icofont-arrow-right dash-stat-arrow"></i>
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="mb-0 fw-semibold fs-14" style="color: #6366f1;">Total Clients</p>
-                                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ number_format($stats['clients']) }}</h3>
-                                </div>
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 dash-stat-icon"
-                                     style="width: 60px; height: 60px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);">
-                                    <i class="icofont-users h4 mb-0" style="color: #6366f1;"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
+                    <x-ui.stat-card label="Total Clients" value="{{ number_format($stats['clients']) }}" icon="users" accent="indigo" href="{{ route('clients.index') }}" />
                 </div>
                 <div class="col">
-                    <a href="{{ route('projects.index', ['status' => 'active']) }}" class="card h-100 border-0 dash-stat d-block position-relative"
-                       style="--dash-accent: #0ea5e9; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(14,165,233,.35);">
-                        <i class="icofont-arrow-right dash-stat-arrow"></i>
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="mb-0 fw-semibold fs-14" style="color: #0ea5e9;">Active Projects</p>
-                                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ number_format($stats['active_projects']) }}</h3>
-                                </div>
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 dash-stat-icon"
-                                     style="width: 60px; height: 60px; background: rgba(14,165,233,0.12); border: 1px solid rgba(14,165,233,0.3);">
-                                    <i class="icofont-briefcase h4 mb-0" style="color: #0ea5e9;"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
+                    <x-ui.stat-card label="Active Projects" value="{{ number_format($stats['active_projects']) }}" icon="briefcase" accent="sky" href="{{ route('projects.index', ['status' => 'active']) }}" />
                 </div>
                 <div class="col">
-                    <a href="{{ route('tasks.index', ['status' => 'open']) }}" class="card h-100 border-0 dash-stat d-block position-relative"
-                       style="--dash-accent: #f59e0b; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(245,158,11,.35);">
-                        <i class="icofont-arrow-right dash-stat-arrow"></i>
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="mb-0 fw-semibold fs-14" style="color: #f59e0b;">Open Tasks</p>
-                                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ number_format($stats['open_tasks']) }}</h3>
-                                </div>
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 dash-stat-icon"
-                                     style="width: 60px; height: 60px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);">
-                                    <i class="icofont-tasks h4 mb-0" style="color: #f59e0b;"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
+                    <x-ui.stat-card label="Open Tasks" value="{{ number_format($stats['open_tasks']) }}" icon="tasks" accent="amber" href="{{ route('tasks.index', ['status' => 'open']) }}" />
                 </div>
                 <div class="col">
-                    <a href="{{ route('invoices.index', ['status' => 'overdue']) }}" class="card h-100 border-0 dash-stat d-block position-relative"
-                       style="--dash-accent: #ef4444; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px -12px rgba(239,68,68,.35);">
-                        <i class="icofont-arrow-right dash-stat-arrow"></i>
-                        <div class="card-body d-flex flex-column">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="mb-0 fw-semibold fs-14" style="color: #ef4444;">Outstanding</p>
-                                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ number_format($stats['outstanding_total'], 2) }}</h3>
-                                    <p class="text-muted fs-12 mb-0">{{ $stats['outstanding_invoices'] }} unpaid invoice(s)</p>
-                                </div>
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 dash-stat-icon"
-                                     style="width: 60px; height: 60px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3);">
-                                    <i class="icofont-warning-alt h4 mb-0" style="color: #ef4444;"></i>
-                                </div>
-                            </div>
-                            @if ($stats['disputed_invoices'] > 0)
-                                <div class="border-top pt-2 mt-2">
-                                    <span class="badge" style="background: rgba(239,68,68,0.1); color: #ef4444;">
-                                        <i class="icofont-question-circle me-1"></i>{{ $stats['disputed_invoices'] }} disputed ({{ number_format($stats['disputed_total'], 2) }}) still owed
-                                    </span>
-                                </div>
-                            @endif
-                        </div>
-                    </a>
+                    <x-ui.stat-card
+                        label="Outstanding"
+                        value="{{ number_format($stats['outstanding_total'], 2) }}"
+                        hint="{{ $stats['outstanding_invoices'] }} unpaid invoice(s)"
+                        icon="warning-alt"
+                        accent="red"
+                        href="{{ route('invoices.index', ['status' => 'overdue']) }}"
+                    >
+                        @if ($stats['disputed_invoices'] > 0)
+                            <x-slot:extra>
+                                <span class="badge" style="background: color-mix(in srgb, var(--stak-danger, #ef4444) 10%, transparent); color: var(--stak-danger, #ef4444);">
+                                    <i class="icofont-question-circle me-1" aria-hidden="true"></i>{{ $stats['disputed_invoices'] }} disputed ({{ number_format($stats['disputed_total'], 2) }}) still owed
+                                </span>
+                            </x-slot:extra>
+                        @endif
+                    </x-ui.stat-card>
                 </div>
                 <div class="col">
-                    <a href="{{ route('payments.index') }}" class="card h-100 border-0 dash-stat d-block position-relative"
-                       style="--dash-accent: #e85416; background: linear-gradient(135deg, #ffffff 0%, rgba(232, 84, 22, 0.07) 100%); box-shadow: 0 0 0 1px rgba(232, 84, 22, 0.25), 0 8px 24px -12px rgba(232, 84, 22, 0.35);">
-                        <i class="icofont-arrow-right dash-stat-arrow"></i>
-                        <div class="card-body d-flex flex-column">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="mb-0 fw-semibold fs-14" style="color: #e85416;">Total Revenue</p>
-                                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ number_format($stats['revenue'], 2) }}</h3>
-                                    @if ($stats['revenue'] > 0)
-                                        <p class="text-muted fs-12 mb-0">Received from paid invoices</p>
-                                    @else
-                                        <p class="text-muted fs-12 mb-0">No payments recorded yet</p>
-                                    @endif
-                                </div>
-                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 dash-stat-icon"
-                                     style="width: 60px; height: 60px; background: rgba(232, 84, 22, 0.12); border: 1px solid rgba(232, 84, 22, 0.3);">
-                                    <i class="icofont-money-bag h4 mb-0" style="color: #e85416;"></i>
-                                </div>
-                            </div>
-                            @if ($hasTrend)
-                                <div class="mt-auto pt-2" style="color: #e85416;">
-                                    <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
-                                        <polyline points="{{ $trendPoints }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-                                    </svg>
-                                    <p class="text-muted small mb-0 text-center">7-day payment activity</p>
-                                </div>
-                            @endif
-                        </div>
-                    </a>
+                    <x-ui.stat-card
+                        label="Total Revenue"
+                        value="{{ number_format($stats['revenue'], 2) }}"
+                        :hint="$stats['revenue'] > 0 ? 'Received from paid invoices' : 'No payments recorded yet'"
+                        icon="money-bag"
+                        accent="orange"
+                        href="{{ route('payments.index') }}"
+                    >
+                        @if ($hasTrend)
+                            <x-slot:trend>
+                                <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+                                    <polyline points="{{ $trendPoints }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+                                </svg>
+                                <p class="text-muted small mb-0 text-center">7-day payment activity</p>
+                            </x-slot:trend>
+                        @endif
+                    </x-ui.stat-card>
                 </div>
             </div>
 
@@ -239,14 +163,14 @@
 
             <div class="row g-4 mb-4">
                 <div class="col-12">
-                    <div class="card dash-table-card">
+                    <div class="card">
                         <div class="card-header d-flex align-items-center justify-content-between">
                             <h5 class="card-title mb-0">Overdue invoices</h5>
-                            <a href="{{ route('invoices.index', ['status' => 'overdue']) }}" class="text-primary fs-12">View all <i class="icofont-arrow-right fs-10"></i></a>
+                            <a href="{{ route('invoices.index', ['status' => 'overdue']) }}" class="text-primary fs-12">View all <i class="icofont-arrow-right fs-10" aria-hidden="true"></i></a>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-hover mb-0">
+                                <table class="table table-hover align-middle mb-0">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Number</th>
@@ -269,13 +193,13 @@
                                                 </td>
                                                 <td class="text-end fw-medium">{{ number_format($invoice->amount, 2) }}</td>
                                                 <td class="text-end">
-                                                    <a href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}" class="btn btn-sm btn-primary">
-                                                        <i class="icofont-money me-1"></i>Record Payment
+                                                    <a href="{{ route('payments.create', ['invoice' => $invoice]) }}" class="btn btn-sm btn-primary">
+                                                        <i class="icofont-money me-1" aria-hidden="true"></i>Record Payment
                                                     </a>
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="6" class="text-center text-muted py-4">Nothing overdue.</td></tr>
+                                            <tr><td colspan="6"><x-empty-state title="Nothing overdue" message="Every invoice is on schedule." icon="icofont-check-circled" compact /></td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>

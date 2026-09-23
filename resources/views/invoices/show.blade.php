@@ -4,6 +4,10 @@
     <x-slot name="header">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
+                <x-ui.breadcrumbs :items="[
+                    ['label' => 'Invoices', 'url' => route('invoices.index')],
+                    ['label' => $invoice->number, 'url' => null],
+                ]" />
                 <h4 class="mb-0 fw-semibold">{{ $invoice->number }}</h4>
             </div>
             <div class="d-flex gap-2">
@@ -16,7 +20,7 @@
                         </form>
                         <x-slot name="footer">
                             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'writeOffInvoice')">Cancel</button>
-                            <button type="submit" form="write-off-invoice-form" class="btn btn-danger">Write off</button>
+                            <x-ui.submit-button form="write-off-invoice-form" variant="danger" label="Write off" saving-label="Working…" />
                         </x-slot>
                     </x-modal>
                     <x-modal name="disputeInvoice" title="Dispute invoice" size="sm" variant="danger" triggerLabel="Dispute" triggerVariant="outline-warning">
@@ -27,7 +31,7 @@
                         </form>
                         <x-slot name="footer">
                             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'disputeInvoice')">Cancel</button>
-                            <button type="submit" form="dispute-invoice-form" class="btn btn-danger">Dispute</button>
+                            <x-ui.submit-button form="dispute-invoice-form" variant="danger" label="Dispute" saving-label="Working…" />
                         </x-slot>
                     </x-modal>
                 @endif
@@ -40,7 +44,7 @@
                         </form>
                         <x-slot name="footer">
                             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'revertInvoice')">Cancel</button>
-                            <button type="submit" form="revert-invoice-form" class="btn btn-primary">Revert</button>
+                            <x-ui.submit-button form="revert-invoice-form" label="Revert" saving-label="Reverting…" />
                         </x-slot>
                     </x-modal>
                 @endif
@@ -48,7 +52,7 @@
                     <i class="icofont-file-pdf me-1"></i> PDF
                 </a>
                 @if (! in_array($invoice->status, ['paid', 'written_off', 'disputed']))
-                    <a href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}" class="btn btn-primary">
+                    <a href="{{ route('payments.create', ['invoice' => $invoice]) }}" class="btn btn-primary">
                         <i class="icofont-money me-1"></i> Record Payment
                     </a>
                 @endif
@@ -132,7 +136,7 @@
             <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0">Payments</h5>
-                    <a href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}" class="text-primary fs-12">+ Record payment</a>
+                    <a href="{{ route('payments.create', ['invoice' => $invoice]) }}" class="text-primary fs-12">+ Record payment</a>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -152,7 +156,7 @@
                                         <td class="text-end fw-medium">{{ number_format($payment->amount, 2) }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="3" class="text-center text-muted py-4">No payments recorded.</td></tr>
+                                    <tr><td colspan="3"><x-empty-state title="No payments recorded" message="Payments appear here as they come in." icon="icofont-credit-card" compact /></td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -171,65 +175,12 @@
             get dueDateError() { if (!this.dueDate) return ''; if (this.issueDate && this.dueDate < this.issueDate) return 'Due date cannot be before the issue date.'; return ''; },
         }">
             @csrf @method('PUT')
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="client_id" class="form-label">Client <span class="text-danger">*</span></label>
-                    <select id="client_id" name="client_id" required class="form-select @error('client_id') is-invalid @enderror">
-                        @foreach ($clients as $client)
-                            <option value="{{ $client->id }}" @selected(old('client_id', $invoice->client_id) == $client->id)>{{ $client->name }}</option>
-                        @endforeach
-                    </select>
-                    <x-input-error :messages="$errors->get('client_id')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="description" class="form-label">Description <span class="text-muted fs-12">(shown on the PDF)</span></label>
-                    <input id="description" name="description" type="text" value="{{ old('description', $invoice->description) }}" maxlength="255"
-                           class="form-control @error('description') is-invalid @enderror" placeholder="e.g. Brand identity design — March retainer">
-                    <x-input-error :messages="$errors->get('description')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="status" class="form-label">Status</label>
-                    <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                        @foreach (['draft', 'sent', 'paid'] as $status)
-                            <option value="{{ $status }}" @selected(old('status', $invoice->status) === $status)>{{ ucfirst($status) }}</option>
-                        @endforeach
-                    </select>
-                    <x-input-error :messages="$errors->get('status')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="amount" class="form-label">Amount <span class="text-danger">*</span></label>
-                    <input id="amount" name="amount" type="number" step="0.01" min="0" value="{{ old('amount', $invoice->amount) }}" required
-                           x-model="amount" @input="amountTouched = true" class="form-control"
-                           :class="(amountTouched && amountError) || {{ $errors->has('amount') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                    <div x-show="amountTouched && amountError" class="text-danger small mt-1" x-text="amountError"></div>
-                    <x-input-error :messages="$errors->get('amount')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="issue_date" class="form-label">Issue date <span class="text-danger">*</span></label>
-                    <input id="issue_date" name="issue_date" type="date" value="{{ old('issue_date', $invoice->issue_date->format('Y-m-d')) }}" required
-                           x-model="issueDate" class="form-control"
-                           :class="{{ $errors->has('issue_date') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                    <x-input-error :messages="$errors->get('issue_date')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="due_date" class="form-label">Due date</label>
-                    <input id="due_date" name="due_date" type="date" value="{{ old('due_date', $invoice->due_date?->format('Y-m-d')) }}"
-                           x-model="dueDate" @input="dueTouched = true" class="form-control"
-                           :class="(dueTouched && dueDateError) || {{ $errors->has('due_date') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                    <div x-show="dueTouched && dueDateError" class="text-danger small mt-1" x-text="dueDateError"></div>
-                    <x-input-error :messages="$errors->get('due_date')" />
-                </div>
-                <div class="col-12">
-                    <label for="notes" class="form-label">Notes</label>
-                    <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes', $invoice->notes) }}</textarea>
-                    <x-input-error :messages="$errors->get('notes')" />
-                </div>
-            </div>
+            @include('invoices.partials.form', ['withDescription' => true])
         </form>
         <x-slot name="footer">
             <button type="button" class="btn btn-outline-danger me-auto" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'deleteInvoice'}))"><i class="icofont-trash me-1"></i> Delete</button>
             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'editInvoice')">Cancel</button>
-            <button type="submit" form="edit-invoice-form" class="btn btn-primary"><i class="icofont-save me-1"></i> Update Invoice</button>
+            <x-ui.submit-button form="edit-invoice-form" label="Update Invoice" />
         </x-slot>
     </x-modal>
 
@@ -241,7 +192,7 @@
         </form>
         <x-slot name="footer">
             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'deleteInvoice')">Cancel</button>
-            <button type="submit" form="delete-invoice-form" class="btn btn-danger"><i class="icofont-trash me-1"></i> Delete Invoice</button>
+            <x-ui.submit-button form="delete-invoice-form" variant="danger" icon="trash" label="Delete Invoice" saving-label="Deleting…" />
         </x-slot>
     </x-modal>
 </x-app-layout>

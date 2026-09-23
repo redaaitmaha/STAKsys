@@ -13,37 +13,7 @@
         </div>
     </x-slot>
 
-    <style>
-        .creator-step { display: none; }
-        .creator-step.active { display: block; }
-        .creator-progress-dot {
-            width: 28px; height: 28px; border-radius: 50%;
-            display: inline-flex; align-items: center; justify-content: center;
-            font-size: 12px; font-weight: 600;
-            background: #f4f4f5; color: #a1a1aa;
-            transition: all .25s ease-out;
-        }
-        .creator-progress-dot.current { background: #e85416; color: #fff; box-shadow: 0 0 0 4px rgba(232,84,22,.15); }
-        .creator-progress-dot.done { background: rgba(232,84,22,.12); color: #e85416; }
-        .creator-progress-line { flex: 1; height: 2px; background: #e4e4e7; margin: 0 8px; min-width: 24px; }
-        .creator-progress-line.done { background: #e85416; }
-        .preview-paper {
-            background: #ffffff;
-            border: 1px solid #e4e4e7;
-            border-radius: 12px;
-            box-shadow: 0 12px 40px -16px rgba(16,24,40,.18);
-        }
-        .preview-sticky { position: sticky; top: 1rem; }
-        @media (max-width: 1199.98px) { .preview-sticky { position: static; } }
-        .creator-form .form-label { font-size: .8rem; font-weight: 600; color: #52525b; margin-bottom: .25rem; }
-        .creator-form .form-control, .creator-form .form-select { border-radius: .5rem; }
-        .creator-form .form-control:focus, .creator-form .form-select:focus {
-            border-color: #e85416;
-            box-shadow: 0 0 0 .2rem rgba(232,84,22,.12);
-        }
-        .line-row { animation: line-in .25s ease-out; }
-        @keyframes line-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-    </style>
+    {{-- All page styles live in componets/_creator.scss, on the tokens. --}}
 
     <div class="row g-4" x-data="invoiceCreator()" x-init="init()">
 
@@ -59,8 +29,8 @@
                                 <span class="creator-progress-dot"
                                       :class="{ current: step === i+1, done: step > i+1 }"
                                       x-text="step > i+1 ? '✓' : (i+1)"></span>
-                                <span class="ms-2 d-none d-md-inline small fw-medium"
-                                      :style="step === i+1 ? 'color:#e85416' : 'color:#a1a1aa'"
+                                <span class="ms-2 d-none d-md-inline small fw-medium creator-progress-label"
+                                      :class="{ 'creator-progress-label--current': step === i+1 }"
                                       x-text="label"></span>
                                 <div class="creator-progress-line" :class="{ done: step > i+1 }" x-show="i < 3"></div>
                             </div>
@@ -74,12 +44,13 @@
                         <div class="creator-step" :class="{ active: step === 1 }">
                             <div class="mb-3">
                                 <label class="form-label">Select client</label>
-                                <select class="form-select" x-model="clientId" @change="onClientChange()">
-                                    <option value="">— choose an existing client —</option>
-                                    @foreach ($clients as $client)
-                                        <option value="{{ $client->id }}">{{ $client->name }}@if($client->company) — {{ $client->company }}@endif</option>
-                                    @endforeach
-                                </select>
+                                <x-ui.combobox
+                                    name="client_id"
+                                    :options="$clients"
+                                    placeholder="— choose an existing client —"
+                                    aria-label="Client"
+                                    x-on:combobox-selected="clientId = $event.detail.value ?? ''; onClientChange()"
+                                />
                             </div>
 
                             <div class="text-center text-muted small my-3">or</div>
@@ -184,11 +155,15 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Currency</label>
-                                    <select class="form-select" name="currency" x-model="currency">
-                                        @foreach (['MAD', 'USD', 'EUR', 'GBP', 'CHF', 'CAD', 'AUD', 'JPY', 'CNY', 'AED', 'SAR', 'TND', 'DZD', 'EGP'] as $code)
-                                            <option value="{{ $code }}">{{ $code }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-ui.combobox
+                                        name="currency"
+                                        :options="['MAD', 'USD', 'EUR', 'GBP', 'CHF', 'CAD', 'AUD', 'JPY', 'CNY', 'AED', 'SAR', 'TND', 'DZD', 'EGP']"
+                                        :selected="auth()->user()->currencyCode()"
+                                        :searchable="false"
+                                        placeholder="Select currency"
+                                        aria-label="Currency"
+                                        x-on:combobox-selected="currency = $event.detail.value"
+                                    />
                                 </div>
                             </div>
                             @error('items') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
@@ -204,21 +179,25 @@
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label">Payable in (method)</label>
-                                    <select class="form-select" name="payment_method" x-model="payment.method">
-                                        <option value="">—</option>
-                                        @foreach (['Bank transfer', 'Cash', 'Card', 'PayPal', 'Crypto (USDT)', 'Crypto (BTC)', 'Crypto (ETH)', 'Other'] as $method)
-                                            <option value="{{ $method }}">{{ $method }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-ui.combobox
+                                        name="payment_method"
+                                        :options="['Bank transfer', 'Cash', 'Card', 'PayPal', 'Crypto (USDT)', 'Crypto (BTC)', 'Crypto (ETH)', 'Other']"
+                                        :searchable="false"
+                                        placeholder="—"
+                                        aria-label="Payable in"
+                                        x-on:combobox-selected="payment.method = $event.detail.value ?? ''"
+                                    />
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Payment terms</label>
-                                    <select class="form-select" name="payment_terms" x-model="payment.terms">
-                                        <option value="">—</option>
-                                        @foreach (['on_receipt' => 'Due on receipt', 'net_7' => 'Net 7', 'net_15' => 'Net 15', 'net_30' => 'Net 30', 'net_60' => 'Net 60'] as $value => $label)
-                                            <option value="{{ $value }}">{{ $label }}</option>
-                                        @endforeach
-                                    </select>
+                                    <x-ui.combobox
+                                        name="payment_terms"
+                                        :options="['' => '—', 'on_receipt' => 'Due on receipt', 'net_7' => 'Net 7', 'net_15' => 'Net 15', 'net_30' => 'Net 30', 'net_60' => 'Net 60']"
+                                        :searchable="false"
+                                        placeholder="—"
+                                        aria-label="Payment terms"
+                                        x-on:combobox-selected="payment.terms = $event.detail.value ?? ''"
+                                    />
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label">Wallet / Account + network or instructions</label>
@@ -227,11 +206,20 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Issue date</label>
-                                    <input type="date" class="form-control" name="issue_date" x-model="issueDate" required>
+                                    <x-ui.date-picker
+                                        name="issue_date"
+                                        :value="now()->format('Y-m-d')"
+                                        placeholder="Select date"
+                                        x-on:date-selected="issueDate = $event.detail.value"
+                                    />
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Due date <span class="text-muted fw-normal">(auto from terms if blank)</span></label>
-                                    <input type="date" class="form-control" name="due_date" x-model="dueDate">
+                                    <x-ui.date-picker
+                                        name="due_date"
+                                        placeholder="Select date"
+                                        x-on:date-selected="dueDate = $event.detail.value"
+                                    />
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Notes</label>
@@ -262,8 +250,7 @@
                             @if (auth()->user()->logoPath())
                                 <img src="{{ auth()->user()->logoUrl() }}" alt="logo" style="max-height: 40px; max-width: 130px; object-fit: contain;">
                             @else
-                                <span class="d-inline-flex align-items-center justify-content-center fw-bold text-white"
-                                      style="width:40px; height:40px; border-radius:10px; background:#e85416; font-size:16px;">
+                                <span class="creator-logo-fallback">
                                     {{ substr(auth()->user()->brandInitials(), 0, 2) ?: 'S' }}
                                 </span>
                             @endif
@@ -273,8 +260,8 @@
                             </div>
                         </div>
                         <div class="text-end">
-                            <h5 class="mb-0 fw-bold" style="color:#e85416; letter-spacing:2px;">INVOICE</h5>
-                            <p class="mb-0 fw-semibold" x-text="{{ '$nextNumber' }}"></p>
+                            <h5 class="creator-invoice-word">INVOICE</h5>
+                            <p class="mb-0 fw-semibold" x-text="@js($nextNumber)"></p>
                             <p class="mb-0 text-muted" style="font-size:11px">
                                 Issued <span x-text="issueDate || '—'"></span>
                                 · Due <span x-text="effectiveDueDate() || '—'"></span>
@@ -294,14 +281,13 @@
                         <div class="col-6">
                             <p class="text-muted mb-1 fw-semibold" style="font-size:10px; letter-spacing:1px;">TO</p>
                             <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-semibold"
-                                      style="width:22px; height:22px; font-size:9px; background:#e85416;"
+                                <span class="creator-avatar"
                                       x-text="toInitials()"></span>
                                 <p class="mb-0 fw-semibold fs-13" x-text="to.name || 'Select a client'"></p>
                             </div>
                             <p class="mb-0 text-muted" style="font-size:11px" x-text="to.company"></p>
                             <p class="mb-0 text-muted" style="font-size:11px" x-text="to.email"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="to.addressLine()"></p>
+                            <p class="mb-0 text-muted" style="font-size:11px" x-text="toAddressLine()"></p>
                             <p class="mb-0 text-muted" style="font-size:11px" x-text="to.taxId ? 'Tax ID: ' + to.taxId : ''"></p>
                         </div>
                     </div>
@@ -342,22 +328,22 @@
                             <span class="text-muted">Tax <span x-text="'(' + taxRate + '%)'"></span></span>
                             <span class="fw-medium" x-text="fmt(taxAmount())"></span>
                         </div>
-                        <div class="d-flex justify-content-between py-2 mt-1 rounded px-2" style="font-size:15px; background: rgba(232,84,22,.07);">
-                            <span class="fw-bold" style="color:#e85416;">Total</span>
-                            <span class="fw-bold" style="color:#e85416;" x-text="currency + ' ' + fmt(total())"></span>
+                        <div class="d-flex justify-content-between py-2 mt-1 rounded px-2 creator-total-row">
+                            <span class="creator-total-text">Total</span>
+                            <span class="creator-total-text" x-text="currency + ' ' + fmt(total())"></span>
                         </div>
                     </div>
 
                     {{-- payment section --}}
-                    <div class="border rounded-3 p-3 mt-3" style="background:#faf8f5;" x-show="payment.method || payment.details">
-                        <p class="mb-1 fw-semibold fs-12" style="color:#e85416;">
+                    <div class="creator-pay-box p-3 mt-3" x-show="payment.method || payment.details">
+                        <p class="mb-1 fw-semibold fs-12 creator-pay-heading">
                             <i class="icofont-money me-1"></i>Payable in <span x-text="payment.method || '—'"></span>
                         </p>
                         <p class="mb-0 text-muted" style="font-size:11px; white-space: pre-line;" x-text="payment.details"></p>
                     </div>
 
                     <p class="text-center text-muted mb-0 mt-3" style="font-size:10px;">
-                        Powered by <span class="fw-semibold" style="color:#e85416;">STAK</span>
+                        Powered by <span class="fw-semibold creator-powered">STAK</span>
                     </p>
                 </div>
             </div>
@@ -431,6 +417,14 @@
                     return name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
                 },
 
+                // Lives on the component, not on `to`: onClientChange() replaces
+                // that object wholesale, which would drop a method defined there.
+                toAddressLine() {
+                    return [this.to.address, this.to.city, this.to.state, this.to.zip]
+                        .filter(Boolean)
+                        .join(', ');
+                },
+
                 addItem() {
                     this.items.push({ id: this.nextItemId++, description: '', quantity: 1, unit_price: 0 });
                 },
@@ -465,6 +459,16 @@
                 },
 
                 submitForm(e) {
+                    // The date pickers no longer carry native `required`, so the
+                    // same guard runs here before the POST goes out.
+                    if (! this.issueDate) {
+                        e.preventDefault();
+                        this.step = 4;
+                        alert('Pick an issue date.');
+
+                        return;
+                    }
+
                     // items must have a description on at least one row
                     const valid = this.items.some(i => i.description.trim() !== '');
                     if (! valid) {

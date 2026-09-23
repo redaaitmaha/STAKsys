@@ -194,18 +194,22 @@ class CalendarTest extends TestCase
             'due_on' => today()->addDays(15),
         ]);
 
+        $overdueOn = today()->subDays(15);
+
         Task::create([
             'project_id' => $project->id,
             'title' => 'Ancient task',
             'status' => 'open',
             'priority' => 'high',
-            'due_on' => today()->subDays(15),
+            'due_on' => $overdueOn,
         ]);
 
-        // Show the month containing the overdue task
+        // Show the month that actually contains the overdue task. Anchoring on
+        // the task's own due date keeps this stable wherever "today" falls in
+        // the month — today()->subMonth() can land in a month the task is not in.
         $response = $this->actingAs($user)->get(route('calendar.index', [
             'status' => 'overdue',
-            'date' => today()->subMonth()->format('Y-m-d'),
+            'date' => $overdueOn->format('Y-m-d'),
         ]));
 
         $response->assertOk();

@@ -40,7 +40,7 @@
                                     <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
                                 @endforeach
                             </select>
-                            <button class="btn btn-light" type="submit"><i class="icofont-filter"></i> Filter</button>
+                            <button class="btn btn-light" type="submit"><i class="icofont-filter" aria-hidden="true"></i> Filter</button>
                         </form>
                     </div>
 
@@ -105,59 +105,11 @@
             get dueDateError() { if (!this.dueDate) return ''; if (this.issueDate && this.dueDate < this.issueDate) return 'Due date cannot be before the issue date.'; return ''; },
         }">
             @csrf
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="client_id" class="form-label">Client <span class="text-danger">*</span></label>
-                    <select id="client_id" name="client_id" required class="form-select @error('client_id') is-invalid @enderror">
-                        <option value="">Select a client</option>
-                        @foreach ($clients as $client)
-                            <option value="{{ $client->id }}" @selected(old('client_id', request('client_id')) == $client->id)>{{ $client->name }}</option>
-                        @endforeach
-                    </select>
-                    <x-input-error :messages="$errors->get('client_id')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="status" class="form-label">Status</label>
-                    <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                        @foreach (['draft', 'sent', 'paid'] as $status)
-                            <option value="{{ $status }}" @selected(old('status', 'draft') === $status)>{{ ucfirst($status) }}</option>
-                        @endforeach
-                    </select>
-                    <x-input-error :messages="$errors->get('status')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="amount" class="form-label">Amount <span class="text-danger">*</span></label>
-                    <input id="amount" name="amount" type="number" step="0.01" min="0" value="{{ old('amount') }}" required
-                           x-model="amount" @input="amountTouched = true" class="form-control"
-                           :class="(amountTouched && amountError) || {{ $errors->has('amount') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                    <div x-show="amountTouched && amountError" class="text-danger small mt-1" x-text="amountError"></div>
-                    <x-input-error :messages="$errors->get('amount')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="issue_date" class="form-label">Issue date <span class="text-danger">*</span></label>
-                    <input id="issue_date" name="issue_date" type="date" value="{{ old('issue_date', now()->format('Y-m-d')) }}" required
-                           x-model="issueDate" class="form-control"
-                           :class="{{ $errors->has('issue_date') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                    <x-input-error :messages="$errors->get('issue_date')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="due_date" class="form-label">Due date</label>
-                    <input id="due_date" name="due_date" type="date" value="{{ old('due_date') }}"
-                           x-model="dueDate" @input="dueTouched = true" class="form-control"
-                           :class="(dueTouched && dueDateError) || {{ $errors->has('due_date') ? 'true' : 'false' }} ? 'is-invalid' : ''">
-                    <div x-show="dueTouched && dueDateError" class="text-danger small mt-1" x-text="dueDateError"></div>
-                    <x-input-error :messages="$errors->get('due_date')" />
-                </div>
-                <div class="col-12">
-                    <label for="notes" class="form-label">Notes</label>
-                    <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes') }}</textarea>
-                    <x-input-error :messages="$errors->get('notes')" />
-                </div>
-            </div>
+            @include('invoices.partials.form')
         </form>
         <x-slot name="footer">
             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'createInvoice')">Cancel</button>
-            <button type="submit" form="create-invoice-form" class="btn btn-primary"><i class="icofont-save me-1"></i> Save Invoice</button>
+            <x-ui.submit-button form="create-invoice-form" label="Save Invoice" />
         </x-slot>
     </x-modal>
 </x-app-layout>

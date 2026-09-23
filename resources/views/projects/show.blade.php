@@ -6,11 +6,24 @@
     <x-slot name="header">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
+                <x-ui.breadcrumbs :items="[
+                    ['label' => 'Projects', 'url' => route('projects.index')],
+                    ['label' => $project->name, 'url' => null],
+                ]" />
                 <h4 class="mb-0 fw-semibold">{{ $project->name }}</h4>
             </div>
-            <button type="button" class="btn btn-primary" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'editProject'}))">
-                <i class="icofont-edit me-1"></i> Edit
-            </button>
+            <div class="d-flex gap-2">
+                <form method="POST" action="{{ route('messages.start') }}">
+                    @csrf
+                    <input type="hidden" name="project_id" value="{{ $project->id }}">
+                    <button type="submit" class="btn btn-light border">
+                        <i class="icofont-envelope me-1"></i> Message
+                    </button>
+                </form>
+                <button type="button" class="btn btn-primary" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'editProject'}))">
+                    <i class="icofont-edit me-1"></i> Edit
+                </button>
+            </div>
         </div>
     </x-slot>
 
@@ -58,7 +71,7 @@
             <div class="card">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0">Tasks</h5>
-                    <a href="{{ route('tasks.create', ['project_id' => $project->id]) }}" class="text-primary fs-12">+ New task</a>
+                    <a href="{{ route('tasks.create', ['project' => $project]) }}" class="text-primary fs-12">+ New task</a>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -75,7 +88,7 @@
                                         <td>{{ $task->due_on?->format('Y-m-d') ?? '—' }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="4" class="text-center text-muted py-4">No tasks.</td></tr>
+                                    <tr><td colspan="4"><x-empty-state title="No tasks yet" message="Break this project down into tasks." icon="icofont-tasks" actionRoute="{{ route('tasks.create', ['project' => $project]) }}" actionLabel="+ New task" compact /></td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -88,56 +101,13 @@
     <x-modal name="editProject" title="Edit Project" size="lg" :open="(bool) $errors->any()" :dismissible="true">
         <form id="edit-project-form" method="POST" action="{{ route('projects.update', $project) }}">
             @csrf @method('PUT')
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="client_id" class="form-label">Client <span class="text-danger">*</span></label>
-                    <select id="client_id" name="client_id" required class="form-select @error('client_id') is-invalid @enderror">
-                        @foreach ($clients as $client)
-                            <option value="{{ $client->id }}" @selected(old('client_id', $project->client_id) == $client->id)>{{ $client->name }}</option>
-                        @endforeach
-                    </select>
-                    <x-input-error :messages="$errors->get('client_id')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
-                    <input id="name" name="name" type="text" value="{{ old('name', $project->name) }}" required class="form-control @error('name') is-invalid @enderror">
-                    <x-input-error :messages="$errors->get('name')" />
-                </div>
-                <div class="col-12">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea id="description" name="description" rows="3" class="form-control @error('description') is-invalid @enderror">{{ old('description', $project->description) }}</textarea>
-                    <x-input-error :messages="$errors->get('description')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="status" class="form-label">Status</label>
-                    <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                        @foreach (['active', 'paused', 'completed', 'archived'] as $status)
-                            <option value="{{ $status }}" @selected(old('status', $project->status) === $status)>{{ ucfirst($status) }}</option>
-                        @endforeach
-                    </select>
-                    <x-input-error :messages="$errors->get('status')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="budget" class="form-label">Budget</label>
-                    <input id="budget" name="budget" type="number" step="0.01" min="0" value="{{ old('budget', $project->budget) }}" class="form-control @error('budget') is-invalid @enderror">
-                    <x-input-error :messages="$errors->get('budget')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="starts_on" class="form-label">Starts on</label>
-                    <input id="starts_on" name="starts_on" type="date" value="{{ old('starts_on', $project->starts_on?->format('Y-m-d')) }}" class="form-control @error('starts_on') is-invalid @enderror">
-                    <x-input-error :messages="$errors->get('starts_on')" />
-                </div>
-                <div class="col-md-6">
-                    <label for="ends_on" class="form-label">Ends on</label>
-                    <input id="ends_on" name="ends_on" type="date" value="{{ old('ends_on', $project->ends_on?->format('Y-m-d')) }}" class="form-control @error('ends_on') is-invalid @enderror">
-                    <x-input-error :messages="$errors->get('ends_on')" />
-                </div>
-            </div>
+
+            @include('projects.partials.form', ['clients' => $clients, 'project' => $project, 'autofocus' => false])
         </form>
         <x-slot name="footer">
-            <button type="button" class="btn btn-outline-danger me-auto" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'deleteProject'}))"><i class="icofont-trash me-1"></i> Delete</button>
-            <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'editProject')">Cancel</button>
-            <button type="submit" form="edit-project-form" class="btn btn-primary"><i class="icofont-save me-1"></i> Update Project</button>
+            <button type="button" class="btn btn-outline-danger me-auto" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'deleteProject'}))"><i class="icofont-trash me-1" aria-hidden="true"></i> Delete</button>
+            <button type="button" class="btn btn-light border" @click="$dispatch('close-modal', 'editProject')">Cancel</button>
+            <x-ui.submit-button form="edit-project-form" label="Update Project" />
         </x-slot>
     </x-modal>
 
@@ -149,7 +119,7 @@
         </form>
         <x-slot name="footer">
             <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'deleteProject')">Cancel</button>
-            <button type="submit" form="delete-project-form" class="btn btn-danger"><i class="icofont-trash me-1"></i> Delete Project</button>
+            <x-ui.submit-button form="delete-project-form" variant="danger" icon="trash" label="Delete Project" saving-label="Deleting…" />
         </x-slot>
     </x-modal>
 </x-app-layout>
