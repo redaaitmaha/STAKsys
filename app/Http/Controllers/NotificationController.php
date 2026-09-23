@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 class NotificationController extends Controller
 {
     /**
-     * Mark all notifications as read for the current session.
+     * Mark all actionable notifications as read for the current user in the database.
      */
     public function markAllRead(): JsonResponse
     {

@@ -1,9 +1,11 @@
-@props(['notifications' => null, 'unreadCount' => 0])
+@props(['notifications' => null, 'unreadCount' => 0, 'unreadMessages' => 0])
 
 @php
     $notifications = $notifications ?? $staxNotifications ?? collect();
     $actionable = $notifications->where('type', '!=', 'tip');
     $unreadCount = $unreadCount ?: ($staxUnreadCount ?? $notifications->reject(fn ($n) => $n->read ?? true)->count());
+    $unreadMessages = $unreadMessages ?? ($GLOBALS['unreadMessages'] ?? 0);
+    $totalUnread = $unreadCount + $unreadMessages;
     $maxBadge = 99;
 @endphp
 
@@ -12,17 +14,18 @@
        data-bs-toggle="dropdown" role="button" aria-expanded="false"
        aria-label="Notifications{{ $unreadCount > 0 ? " ({$unreadCount} unread)" : '' }}">
         <i class="icofont-bell-alt"></i>
-        @if ($unreadCount > 0)
+        @if ($totalUnread > 0)
             <span class="notif-badge badge rounded-pill"
-                  data-notif-count="{{ $unreadCount }}">{{ $unreadCount > $maxBadge ? $maxBadge.'+' : $unreadCount }}</span>
+                  data-notif-count="{{ $totalUnread }}"
+                  data-message-count="{{ $unreadMessages }}">{{ $totalUnread > $maxBadge ? $maxBadge.'+' : $totalUnread }}</span>
         @endif
     </a>
     <div class="dropdown-menu dropdown-menu-end dropdown-lg py-0 notif-menu">
         <div class="notif-header px-3 py-2 d-flex align-items-center justify-content-between">
             <h6 class="my-0 fw-semibold fs-14">Notifications</h6>
-            @if ($unreadCount > 0)
+            @if ($totalUnread > 0)
                 <span class="badge bg-primary-subtle text-primary rounded-pill" data-notif-header-count>
-                    {{ $unreadCount > $maxBadge ? $maxBadge.'+' : $unreadCount }} new
+                    {{ $totalUnread > $maxBadge ? $maxBadge.'+' : $totalUnread }} new
                 </span>
             @else
                 <span class="text-muted fs-12">All caught up</span>
@@ -55,7 +58,23 @@
             @endforelse
         </div>
 
-        @if ($actionable->isNotEmpty() || $unreadCount > 0)
+        @if ($unreadMessages > 0)
+            <div class="px-3 py-1 border-top">
+                <a href="{{ route('messages.index') }}" class="notif-item d-flex align-items-center text-body text-decoration-none">
+                    <span class="notif-icon flex-shrink-0" style="background: #22c55e1a; color: #22c55e;">
+                        <i class="icofont-envelope"></i>
+                    </span>
+                    <span class="flex-grow-1">
+                        <span class="d-block">
+                            <span class="notif-label fw-medium text-success">New Messages</span>
+                        </span>
+                        <span class="notif-text d-block text-muted small">{{ $unreadMessages }} unread message{{ $unreadMessages !== 1 ? 's' : '' }}</span>
+                    </span>
+                </a>
+            </div>
+        @endif
+
+        @if ($actionable->isNotEmpty() || $unreadCount > 0 || $unreadMessages > 0)
             <div class="notif-footer px-3 py-2 d-flex align-items-center justify-content-between">
                 <span class="text-muted fs-12">{{ $notifications->count() }} total</span>
                 <button type="button"
