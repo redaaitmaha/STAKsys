@@ -3,15 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payment extends Model
 {
-    use BelongsToUser, SoftDeletes;
+    use BelongsToUser, HasUuid, SoftDeletes;
 
-    protected $fillable = ['user_id', 'invoice_id', 'amount', 'paid_on', 'method', 'notes'];
+    protected $fillable = ['user_id', 'invoice_id', 'uuid', 'amount', 'paid_on', 'method', 'stripe_session_id', 'notes'];
 
     protected function casts(): array
     {

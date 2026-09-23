@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoiceCreatorController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
@@ -14,6 +15,12 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\StaxInsightController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
+
+/*
+| Legacy numeric-ID URLs are registered first so they win the match against
+| the new slug/UUID routes (see routes/legacy.php).
+*/
+require __DIR__.'/legacy.php';
 
 Route::get('/', function () {
     return view('welcome');
@@ -34,6 +41,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/export/payments', [ExportController::class, 'payments'])->name('export.payments');
     Route::get('/invoices/{invoice}/pdf', [ExportController::class, 'invoicePdf'])->name('invoices.pdf');
     Route::resource('clients', ClientController::class);
+    Route::prefix('clients/{client}')->name('clients.')->group(function () {
+        Route::post('/invite', [ClientController::class, 'invite'])->name('invite');
+        Route::post('/portal-link', [ClientController::class, 'createLink'])->name('portal-link');
+        Route::post('/portal-password', [ClientController::class, 'setPassword'])->name('portal-password');
+        Route::post('/portal-revoke', [ClientController::class, 'revokeAccess'])->name('portal-revoke');
+    });
     Route::resource('projects', ProjectController::class);
     Route::resource('tasks', TaskController::class);
     Route::post('/tasks/{task}/restore', [TaskController::class, 'restore'])
@@ -50,6 +63,12 @@ Route::middleware('auth')->group(function () {
         ->withTrashed()
         ->name('payments.restore');
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/unread-count', [MessageController::class, 'unreadCount'])->name('messages.unread-count');
+    Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
+    Route::post('/messages/start', [MessageController::class, 'start'])->name('messages.start');
+    Route::get('/messages/{conversation}', [MessageController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{conversation}/read', [MessageController::class, 'markRead'])->name('messages.read');
 });
 
 Route::middleware('auth')->group(function () {
@@ -59,3 +78,4 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/portal.php';

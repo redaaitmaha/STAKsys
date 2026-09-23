@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InvoiceCreated;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Support\InvoiceNumbering;
 use App\Support\PaymentTerms;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -48,8 +50,12 @@ class InvoiceController extends Controller
 
         $invoice = Invoice::create($data);
         $this->syncItems($invoice, $request);
-        $this->captureSentAt($invoice);
+        $justSent = $this->captureSentAt($invoice);
         $invoice->recalculate();
+
+        if ($justSent) {
+            $this->emailInvoiceToClient($invoice);
+        }
 
         return redirect()->route('invoices.show', $invoice)
             ->with('toast', ['message' => "Invoice {$invoice->number} created.", 'variant' => 'success']);
@@ -82,8 +88,12 @@ class InvoiceController extends Controller
 
         $invoice->update($data);
         $this->syncItems($invoice, $request);
-        $this->captureSentAt($invoice);
+        $justSent = $this->captureSentAt($invoice);
         $invoice->recalculate();
+
+        if ($justSent) {
+            $this->emailInvoiceToClient($invoice);
+        }
 
         return redirect()->route('invoices.show', $invoice)
             ->with('toast', ['message' => "Invoice {$invoice->number} updated.", 'variant' => 'success']);
@@ -173,12 +183,34 @@ class InvoiceController extends Controller
 
     /**
      * Record when an invoice first leaves draft status.
+     *
+     * @return bool true when this call is what sent the invoice, so the
+     *              client is emailed exactly once.
      */
-    private function captureSentAt(Invoice $invoice): void
+    private function captureSentAt(Invoice $invoice): bool
     {
-        if ($invoice->status !== Invoice::STATUS_DRAFT && $invoice->sent_at === null) {
-            $invoice->update(['sent_at' => now()]);
+        if ($invoice->status === Invoice::STATUS_DRAFT || $invoice->sent_at !== null) {
+            return false;
         }
+
+        $invoice->update(['sent_at' => now()]);
+
+        return true;
+    }
+
+    /**
+     * Let the client know their invoice is ready, with a link to pay it in
+     * the portal. Clients without an email on file are skipped silently.
+     */
+    private function emailInvoiceToClient(Invoice $invoice): void
+    {
+        $email = $invoice->client?->email;
+
+        if (blank($email)) {
+            return;
+        }
+
+        Mail::to($email)->send(new InvoiceCreated($invoice));
     }
 
     /**

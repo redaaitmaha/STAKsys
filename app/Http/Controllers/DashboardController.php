@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\Conversation;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Project;
@@ -45,7 +46,22 @@ class DashboardController extends Controller
 
         $staxInsight = $this->staxInsight($stats);
 
-        return view('dashboard', compact('stats', 'overdueInvoices', 'dueSoonInvoices', 'revenueTrend', 'staxInsight'));
+        // "What needs my attention today": items with a deadline or waiting
+        // on the user, surfaced above the fold on the dashboard.
+        $dueSoonTasks = Task::with('project')
+            ->where('status', '!=', 'done')
+            ->whereNotNull('due_on')
+            ->whereBetween('due_on', [today(), today()->addDays(7)])
+            ->orderBy('due_on')
+            ->limit(5)
+            ->get();
+
+        $unreadMessages = Conversation::unreadTotalFor(auth()->user());
+
+        return view('dashboard', compact(
+            'stats', 'overdueInvoices', 'dueSoonInvoices', 'revenueTrend', 'staxInsight',
+            'dueSoonTasks', 'unreadMessages'
+        ));
     }
 
     /**

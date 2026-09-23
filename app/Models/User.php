@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Mail\WelcomeToPortal;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -98,6 +103,45 @@ class User extends Authenticatable
     public function currencyCode(): string
     {
         return strtoupper($this->currency ?: 'MAD');
+    }
+
+    /**
+     * Send an invitation to a client to set up their client portal password.
+     */
+    public function inviteClient(Client $client): void
+    {
+        $client->invitation_token = Str::random(64);
+        $client->save();
+
+        $setupUrl = route('portal.password.setup', $client->invitation_token);
+
+        Mail::to($client->email)->send(new WelcomeToPortal($client, $setupUrl));
+    }
+
+    /**
+     * Conversations this user participates in.
+     */
+    public function conversations(): BelongsToMany
+    {
+        return $this->belongsToMany(Conversation::class, 'conversation_participants', 'user_id', 'conversation_id')
+            ->withPivot(['role', 'read_at'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Messages sent by this user.
+     */
+    public function messages(): MorphMany
+    {
+        return $this->morphMany(Message::class, 'sender');
+    }
+
+    /**
+     * Clients owned by this agency user.
+     */
+    public function clients(): HasMany
+    {
+        return $this->hasMany(Client::class);
     }
 
     /**

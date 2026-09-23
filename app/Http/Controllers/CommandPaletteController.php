@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\Conversation;
 use App\Models\Invoice;
 use App\Models\Project;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,7 @@ class CommandPaletteController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
 
-        $empty = ['clients' => [], 'projects' => [], 'invoices' => []];
+        $empty = ['clients' => [], 'projects' => [], 'invoices' => [], 'conversations' => []];
 
         if ($q === '') {
             return response()->json($empty);
@@ -63,10 +64,27 @@ class CommandPaletteController extends Controller
                 'url' => route('invoices.show', $invoice),
             ]);
 
+        $conversations = Conversation::query()
+            ->forViewer(auth()->user())
+            ->where(function ($query) use ($like) {
+                $query->where('subject', 'like', $like)
+                    ->orWhereHas('clientParticipants.client', fn ($q) => $q->where('name', 'like', $like))
+                    ->orWhereHas('conversationable', fn ($q) => $q->where('name', 'like', $like));
+            })
+            ->limit(6)
+            ->get()
+            ->map(fn (Conversation $conversation) => [
+                'type' => 'Conversation',
+                'label' => $conversation->displayName(),
+                'sub' => $conversation->resolveClient()?->name ?? 'Conversation',
+                'url' => route('messages.show', $conversation),
+            ]);
+
         return response()->json([
             'clients' => $clients,
             'projects' => $projects,
             'invoices' => $invoices,
+            'conversations' => $conversations,
         ]);
     }
 }

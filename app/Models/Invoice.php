@@ -25,6 +25,36 @@ class Invoice extends Model
     public const STATUS_DISPUTED = 'disputed';
 
     /**
+     * Invoices are addressed by their generated number (INV-00042) rather
+     * than the primary key, so no URL or email ever exposes a row ID.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'number';
+    }
+
+    /**
+     * Invoice numbers are unique *per agency* — every account starts again at
+     * INV-00001 — so the number alone does not identify a row globally. Resolve
+     * it against the viewer: a signed-in client only ever matches their own
+     * invoices, and staff stay inside their account's owner scope.
+     */
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        // Decide by route, never by "is a client signed in": a staff and a
+        // client session can legitimately be open in the same browser, and
+        // each must keep seeing its own records.
+        $client = request()->routeIs('portal.*') ? auth('client')->user() : null;
+
+        return $this->newQuery()
+            ->when($client, fn (Builder $query) => $query
+                ->withoutGlobalScope('owner')
+                ->where('client_id', $client->id))
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
+    }
+
+    /**
      * Statuses that are never overwritten by the automatic payment-sum logic.
      */
     public const MANUAL_STATUSES = [
@@ -35,7 +65,7 @@ class Invoice extends Model
     protected $fillable = [
         'user_id', 'client_id', 'number', 'description', 'status', 'issue_date', 'due_date', 'amount',
         'discount', 'tax_rate', 'tax_exempt', 'currency', 'payment_terms', 'sent_at',
-        'payment_method', 'payment_details', 'notes',
+        'last_reminded_at', 'payment_method', 'payment_details', 'notes',
     ];
 
     protected function casts(): array
@@ -48,6 +78,7 @@ class Invoice extends Model
             'tax_rate' => 'decimal:2',
             'tax_exempt' => 'boolean',
             'sent_at' => 'datetime',
+            'last_reminded_at' => 'datetime',
         ];
     }
 
@@ -113,7 +144,14 @@ class Invoice extends Model
      */
     public function getCurrencyCodeAttribute(): string
     {
-        return strtoupper($this->currency ?: auth()->user()?->currencyCode() ?: 'MAD');
+        // Derived from the owning agency rather than the current auth user:
+        // in the portal the authenticated user is the client, which has no
+        // currency of its own.
+        $agencyCurrency = $this->user?->currencyCode()
+            ?? $this->client?->staff?->currencyCode()
+            ?? 'MAD';
+
+        return strtoupper($this->currency ?: $agencyCurrency);
     }
 
     /**
@@ -145,6 +183,19 @@ class Invoice extends Model
             && $this->due_date->lt(today())
             && ! in_array($this->status, [
                 self::STATUS_PAID,
+                self::STATUS_WRITTEN_OFF,
+                self::STATUS_DISPUTED,
+            ]);
+    }
+
+    /**
+     * True when the client can still settle this invoice online.
+     */
+    public function isPayable(): bool
+    {
+        return $this->balance() > 0
+            && ! in_array($this->status, [
+                self::STATUS_DRAFT,
                 self::STATUS_WRITTEN_OFF,
                 self::STATUS_DISPUTED,
             ]);
@@ -186,6 +237,17 @@ class Invoice extends Model
         }
     }
 
+    /**
+     * Invoices belonging to a portal client. The relation already pins
+     * client_id, so the staff-owner global scope is redundant here and is
+     * dropped to keep portal requests correct when a staff session also
+     * happens to be open in the same browser.
+     */
+    public function scopeForClient(Builder $query, Client $client): Builder
+    {
+        return $query->withoutGlobalScope('owner')->where('client_id', $client->id);
+    }
+
     public function scopeOverdue(Builder $query): Builder
     {
         return $query
@@ -220,6 +282,21 @@ class Invoice extends Model
     public function scopeDisputed(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_DISPUTED);
+    }
+
+    /**
+     * Overdue invoices that have not been chased inside the configured
+     * reminder interval, so the daily command never spams a client.
+     */
+    public function scopeAwaitingReminder(Builder $query): Builder
+    {
+        $interval = max(1, (int) config('stax.invoices.reminder_interval_days', 3));
+
+        return $query->overdue()
+            ->where(function (Builder $q) use ($interval) {
+                $q->whereNull('last_reminded_at')
+                    ->orWhere('last_reminded_at', '<=', now()->subDays($interval));
+            });
     }
 
     /**

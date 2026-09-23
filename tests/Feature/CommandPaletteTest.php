@@ -60,7 +60,7 @@ class CommandPaletteTest extends TestCase
         $this->actingAs($this->user)
             ->getJson(route('search'))
             ->assertOk()
-            ->assertExactJson(['clients' => [], 'projects' => [], 'invoices' => []]);
+            ->assertExactJson(['clients' => [], 'projects' => [], 'invoices' => [], 'conversations' => []]);
     }
 
     public function test_search_matches_each_record_type(): void

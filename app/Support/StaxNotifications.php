@@ -3,8 +3,10 @@
 namespace App\Support;
 
 use App\Models\Invoice;
+use App\Models\StaxNotification;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class StaxNotifications
 {
@@ -71,22 +73,50 @@ class StaxNotifications
     }
 
     /**
-     * Remember the current state of every notification as read, keyed by
-     * content signature so changed counts resurface as unread.
+     * Mark all current actionable notifications as read in the database,
+     * keyed by content signature so changed counts resurface as unread.
+     * Also prunes stale read entries that no longer correspond to any
+     * current notification so the table doesn't grow indefinitely.
      */
     public static function markAllRead(): void
     {
+        $user = Auth::user();
+
+        if (! $user) {
+            return;
+        }
+
         $keys = self::all()->map(fn ($n) => $n->key)->all();
 
-        Session::put('stax_notifications_read', $keys);
+        DB::transaction(function () use ($user, $keys) {
+            foreach ($keys as $key) {
+                StaxNotification::updateOrCreate(
+                    ['user_id' => $user->id, 'key' => $key],
+                    ['read_at' => now()],
+                );
+            }
+
+            StaxNotification::where('user_id', $user->id)
+                ->whereNotIn('key', $keys)
+                ->delete();
+        });
     }
 
     /**
-     * True when the given key is remembered in the read list.
+     * True when the given key is remembered as read for the current user.
      */
     private static function isRead(string $key): bool
     {
-        return in_array($key, Session::get('stax_notifications_read', []), true);
+        $user = Auth::user();
+
+        if (! $user) {
+            return true;
+        }
+
+        return StaxNotification::where('user_id', $user->id)
+            ->where('key', $key)
+            ->whereNotNull('read_at')
+            ->exists();
     }
 
     /**
