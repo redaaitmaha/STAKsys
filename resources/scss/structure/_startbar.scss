@@ -1,13 +1,13 @@
 .startbar {
   position: fixed;
   top: 0;
-  bottom: 0;
   left: 0;
   width: var(--#{$prefix}startbar-width);
   background-color: var(--#{$prefix}startbar-bg);
   transition: 0.3s;
   z-index: 1005;
   box-shadow: $card-box-shadow;
+  min-height: 100vh;
 
   .brand {
     display: flex;
@@ -32,13 +32,12 @@
 
   .startbar-menu {
     padding-bottom: var(--#{$prefix}topbar-height);
-    height: 100vh;
+    min-height: 100vh;
 
     .startbar-collapse {
       padding: 0 16px 16px;
-      height: calc(100vh - $topbar-height);
+      min-height: calc(100vh - $topbar-height);
       overflow-y: auto;
-      // min-height: calc(100vh - $topbar-height);
     }
 
     .navbar-nav {

@@ -1,5 +1,14 @@
 
 :root {
+    // Bootstrap scopes --bs-card-bg to `.card`, but it is read from outside a
+    // card in two places: `.form-control`/`.form-select` (which use it as their
+    // field background) and our floating surfaces. Undefined there, it resolves
+    // to nothing and the field painted transparent — every input inside a modal
+    // looked empty compared to the same input inside a card. Aliasing it at the
+    // root keeps it defined everywhere and still theme-aware, because
+    // --bs-secondary-bg is what Bootstrap re-themes for dark mode.
+    --#{$prefix}card-bg:                           var(--#{$prefix}secondary-bg);
+
     --#{$prefix}topbar-height:                     #{$topbar-height};
     --#{$prefix}topbar-bg:                         #{$topbar-bg};
     --#{$prefix}topbar-b-border-color:             #{$topbar-b-border-color};

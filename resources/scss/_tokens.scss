@@ -62,10 +62,50 @@ $stak-shadow-raised: 0 2px 4px rgba(23, 17, 13, 0.04), 0 12px 28px -12px rgba(23
 $stak-shadow-hero:   0 4px 8px rgba(23, 17, 13, 0.04), 0 24px 60px -24px rgba(23, 17, 13, 0.26);
 
 // ---------- Motion (one deliberate moment; everything else static) ----------
+// Interaction standard: transitions are quick and ease-out. 180ms for
+// hovers/focus, 220ms for layout-ish changes (modals, drawers). Nothing
+// in the app shell may exceed 250ms or skip the ease.
 $stak-ease-out: cubic-bezier(0.22, 0.8, 0.2, 1);
 $stak-dur-quick: 180ms;
+$stak-dur-ui:   220ms;
 $stak-dur-hero:  900ms;
 $stak-dur-sync:  600ms;
+
+// ---------- Accent shade range (brand orange, 50–900) ----------
+// Generated ramp around the core accent. 500 is the brand color;
+// 600/700 are hover/pressed (AA on white), 50/100/200 are surfaces.
+$stak-accent-50:  #fff3ec;
+$stak-accent-100: #ffe3d3;
+$stak-accent-200: #ffc5a6;
+$stak-accent-300: #ff9d6b;
+$stak-accent-400: #fb7a3c;
+$stak-accent-500: #e85416;
+$stak-accent-600: #c44410;
+$stak-accent-700: #a03710;
+$stak-accent-800: #7f2d10;
+$stak-accent-900: #682611;
+
+// ---------- Semantic colors (work in both themes) ----------
+// Each has a *soft* pair used for badge/pill surfaces. Contrast pairs
+// were checked against their soft surface in light and dark.
+$stak-success:       #16803c;
+$stak-success-soft:  #dcf5e4;
+$stak-warning:       #95580a;
+$stak-warning-soft:  #fdefd5;
+$stak-danger:        #c02626;
+$stak-danger-soft:   #fee2e2;
+$stak-info:          #0b6a9e;
+$stak-info-soft:     #ddeefb;
+
+// ---------- App type scale ----------
+// The app UI is not the fluid landing scale. One ramp, used via the
+// x-ui.* components; the legacy .fs-* utilities map onto these.
+$stak-ui-text-xs:  0.75rem;   // 12px — meta, timestamps
+$stak-ui-text-sm:  0.8125rem; // 13px — table body, help text
+$stak-ui-text-md:  0.875rem;  // 14px — page subtitle, nav
+$stak-ui-text-lg:  1.125rem;  // 18px — section titles
+$stak-ui-text-xl:  1.5rem;    // 24px — page titles
+$stak-ui-text-2xl: 1.875rem;  // 30px — stat values
 
 // ============================================================
 // Emit as custom properties. Dark values are overridden by
@@ -98,6 +138,94 @@ $stak-dur-sync:  600ms;
   --stak-shadow-hero: #{$stak-shadow-hero};
 
   --stak-ease-out: #{$stak-ease-out};
+  --stak-dur-quick: #{$stak-dur-quick};
+  --stak-dur-ui: #{$stak-dur-ui};
+
+  --stak-accent-50: #{$stak-accent-50};
+  --stak-accent-100: #{$stak-accent-100};
+  --stak-accent-200: #{$stak-accent-200};
+  --stak-accent-300: #{$stak-accent-300};
+  --stak-accent-400: #{$stak-accent-400};
+  --stak-accent-500: #{$stak-accent-500};
+  --stak-accent-600: #{$stak-accent-600};
+  --stak-accent-700: #{$stak-accent-700};
+  --stak-accent-800: #{$stak-accent-800};
+  --stak-accent-900: #{$stak-accent-900};
+
+  --stak-success: #{$stak-success};
+  --stak-success-soft: #{$stak-success-soft};
+  --stak-warning: #{$stak-warning};
+  --stak-warning-soft: #{$stak-warning-soft};
+  --stak-danger: #{$stak-danger};
+  --stak-danger-soft: #{$stak-danger-soft};
+  --stak-info: #{$stak-info};
+  --stak-info-soft: #{$stak-info-soft};
+
+  --stak-ui-text-xs: #{$stak-ui-text-xs};
+  --stak-ui-text-sm: #{$stak-ui-text-sm};
+  --stak-ui-text-md: #{$stak-ui-text-md};
+  --stak-ui-text-lg: #{$stak-ui-text-lg};
+  --stak-ui-text-xl: #{$stak-ui-text-xl};
+  --stak-ui-text-2xl: #{$stak-ui-text-2xl};
+
+  // Focus is never removed — it is restyled to the brand and stays
+  // visible on every surface in both themes.
+  --stak-focus-ring: 0 0 0 3px rgba(232, 84, 22, 0.35);
+}
+
+// The app toggles Bootstrap's data-bs-theme; the landing toggles
+// data-theme. Semantic overrides must track both.
+[data-bs-theme='dark'],
+[data-theme='dark'] {
+  // Warm accent tint for dark surfaces (the light-mode peach would glare).
+  --stak-accent-soft: #2a180f;
+  --stak-success: #4ade80;
+  --stak-success-soft: rgba(34, 197, 94, 0.16);
+  --stak-warning: #fbbf24;
+  --stak-warning-soft: rgba(251, 191, 36, 0.14);
+  --stak-danger: #f87171;
+  --stak-danger-soft: rgba(239, 68, 68, 0.16);
+  --stak-info: #60c8f5;
+  --stak-info-soft: rgba(14, 165, 233, 0.16);
+  --stak-focus-ring: 0 0 0 3px rgba(255, 157, 107, 0.4);
+}
+
+// ============================================================
+// Global interaction standards
+// ============================================================
+
+// One focus treatment everywhere: brand ring, keyboard-only.
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.dropdown-item:focus-visible,
+.nav-link:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--stak-focus-ring);
+  border-radius: var(--stak-radius-tile, 0.375rem);
+}
+
+// Disabled controls: visibly inert, not merely gray.
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+// Respect the OS reduced-motion preference globally — the dashboard
+// previously handled this per-view; it is an app-wide rule now.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 [data-theme='dark'] {

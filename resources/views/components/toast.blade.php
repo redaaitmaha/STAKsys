@@ -31,7 +31,7 @@
     <template x-for="toast in $store.toast.items" :key="toast.id">
         <div
             class="toast align-items-center border-0 mb-2 show"
-            :class="toast.variant === 'error' ? 'text-bg-danger' : 'text-bg-success'"
+            :class="toast.variant === 'error' ? 'text-bg-danger' : (toast.variant === 'info' ? 'text-bg-primary' : 'text-bg-success')"
             role="alert"
             aria-live="assertive"
             aria-atomic="true"
@@ -40,7 +40,7 @@
                 <div class="toast-body fw-medium d-flex align-items-center gap-2 w-100">
                     <i
                         class="me-1"
-                        :class="toast.variant === 'error' ? 'icofont-close-circled' : 'icofont-check-circled'"
+                        :class="toast.variant === 'error' ? 'icofont-close-circled' : (toast.variant === 'info' ? 'icofont-envelope' : 'icofont-check-circled')"
                     ></i>
                     <span class="flex-grow-1" x-text="toast.message"></span>
                     <template x-if="toast.action">

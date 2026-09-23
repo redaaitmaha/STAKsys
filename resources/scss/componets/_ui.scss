@@ -1,0 +1,134 @@
+// ============================================================
+// x-ui.* component styles — consume _tokens.scss custom
+// properties and Bootstrap theme variables only; no hardcoded
+// light-only colors anywhere in this file.
+// ============================================================
+
+// ---------- Stat card (dashboard) ----------
+.stat-card {
+  --stat-accent: var(--stak-accent-500);
+
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 1.25rem 1.5rem;
+  // Elevated surface, matching `.card` — the stat card is a card without the
+  // class, so it must not fall back to the page background.
+  background: var(--bs-secondary-bg);
+  // --bs-card-border-color only exists on .card, and the stat card is an <a>.
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--stak-radius-card);
+  box-shadow: var(--stak-shadow-flat);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--stak-dur-quick) var(--stak-ease-out),
+    box-shadow var(--stak-dur-quick) var(--stak-ease-out);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--stat-accent) 35%, transparent),
+      0 14px 32px -12px color-mix(in srgb, var(--stat-accent) 55%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--stak-focus-ring);
+  }
+
+  &__arrow {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.875rem;
+    font-size: 0.75rem;
+    color: var(--stat-accent);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity var(--stak-dur-quick) var(--stak-ease-out),
+      transform var(--stak-dur-quick) var(--stak-ease-out);
+  }
+
+  &:hover &__arrow {
+    opacity: 0.85;
+    transform: translateX(0);
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  &__label {
+    margin: 0;
+    font-size: var(--stak-ui-text-md);
+    font-weight: 600;
+    // Lighten any accent for text use in dark mode; plain accent on light.
+    color: var(--stat-accent);
+
+    [data-bs-theme='dark'] & {
+      color: color-mix(in srgb, var(--stat-accent) 65%, white);
+    }
+  }
+
+  &__value {
+    margin: 0.5rem 0 0;
+    font-size: var(--stak-ui-text-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--bs-body-color);
+    overflow-wrap: anywhere;
+  }
+
+  &__hint {
+    margin: 0.25rem 0 0;
+    font-size: var(--stak-ui-text-xs);
+    color: var(--bs-secondary-color);
+  }
+
+  &__extra {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--bs-border-color);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    color: var(--stat-accent);
+    background: color-mix(in srgb, var(--stat-accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--stat-accent) 30%, transparent);
+    transition: transform var(--stak-dur-quick) var(--stak-ease-out),
+      background-color var(--stak-dur-quick) var(--stak-ease-out);
+  }
+
+  &:hover &__icon {
+    transform: scale(1.08) rotate(-3deg);
+    background: color-mix(in srgb, var(--stat-accent) 18%, transparent);
+  }
+
+  &__trend {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    color: var(--stat-accent);
+  }
+}
+
+// ---------- Needs-attention rows (dashboard) ----------
+.attention-item {
+  transition: background-color var(--stak-dur-quick) var(--stak-ease-out);
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+  }
+}

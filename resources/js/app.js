@@ -1,63 +1,30 @@
-import './bootstrap';
-import * as bootstrap from 'bootstrap';
 import Alpine from 'alpinejs';
 
-window.bootstrap = bootstrap;
-window.Alpine = Alpine;
+// app.scss imports every partial under componets/ (buttons, cards, forms,
+// modals, the ui/* components, the message thread, …).
+import '../scss/app.scss';
 
-document.addEventListener('alpine:init', () => {
-    Alpine.store('toast', {
-        items: [],
-        uid: 0,
+import './bootstrap';
 
-        add(message, variant = 'success', duration = 4000, action = null) {
-            const id = ++this.uid;
-            this.items.push({ id, message, variant, duration, action });
-            window.setTimeout(() => this.remove(id), duration);
-        },
+// Real-time — sets window.Echo (Reverb, spoken over the Pusher protocol).
+import './echo';
 
-        remove(id) {
-            this.items = this.items.filter(toast => toast.id !== id);
-        },
-    });
-});
+// The Blade components boot straight from x-data, e.g.
+// x-data="stakCombobox({ ... })", so these factories have to exist as globals
+// before Alpine walks the DOM. Without them the components throw on init and
+// leave their markup inert.
+import combobox from './components/combobox';
+import currencyInput from './components/currency-input';
+import datePicker from './components/date-picker';
+import conversationThread from './components/conversation-thread';
+import toastStore from './components/toasts';
 
-// Topbar notifications: mark all as read
-document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-notif-mark-read]');
-    if (!button || button.disabled || !button.dataset.url) {
-        return;
-    }
+window.stakCombobox = combobox;
+window.stakCurrency = currencyInput;
+window.stakDatePicker = datePicker;
+window.conversationThread = conversationThread;
 
-    const csrf = document.querySelector('meta[name=csrf-token]')?.content;
-
-    fetch(button.dataset.url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrf,
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-    }).then((response) => {
-        if (!response.ok) {
-            return;
-        }
-
-        document.querySelector('.notif-badge')?.remove();
-
-        const headerCount = document.querySelector('[data-notif-header-count]');
-        if (headerCount) {
-            headerCount.outerHTML = '<span class="text-muted fs-12">All caught up</span>';
-        }
-
-        button.disabled = true;
-
-        document.querySelectorAll('.notif-item.is-unread').forEach((item) => {
-            item.classList.remove('is-unread');
-            item.querySelector('.notif-dot')?.remove();
-        });
-    }).catch(() => {});
-});
+// <x-toast> reads $store.toast.items and the layouts push session flashes into it.
+Alpine.store('toast', toastStore());
 
 Alpine.start();

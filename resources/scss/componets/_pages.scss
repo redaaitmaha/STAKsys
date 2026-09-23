@@ -1,6 +1,8 @@
 // Page wrapper
 
 .page-wrapper {
+  background-color: var(--#{$prefix}body-bg);
+
   .page-content {
     // width: calc(100% - var(--#{$prefix}startbar-width));
     width: 100%;

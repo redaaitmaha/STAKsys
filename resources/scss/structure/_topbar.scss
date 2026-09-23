@@ -9,7 +9,7 @@
     z-index: 1000;
     transition: 0.3s;
     .topbar-custom {
-        background-color: transparent;
+        background-color: var(--#{$prefix}topbar-bg);
         transition: 0.3s;
         &.nav-sticky {
             background-color: var(--#{$prefix}body-bg);

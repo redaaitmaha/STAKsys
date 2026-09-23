@@ -2,14 +2,14 @@
     x-data="{
         open: false,
         query: '',
-        results: { clients: [], projects: [], invoices: [] },
+        results: { clients: [], projects: [], invoices: [], conversations: [] },
         loading: false,
         timer: null,
         search() {
             clearTimeout(this.timer);
             const q = this.query.trim();
             if (q.length === 0) {
-                this.results = { clients: [], projects: [], invoices: [] };
+                this.results = { clients: [], projects: [], invoices: [], conversations: [] };
                 return;
             }
             this.timer = setTimeout(() => {
@@ -20,7 +20,7 @@
             }, 200);
         },
     }"
-    x-effect="if (open) { $nextTick(() => $refs.paletteInput?.focus()); } else { query = ''; results = { clients: [], projects: [], invoices: [] }; }"
+            x-effect="if (open) { $nextTick(() => $refs.paletteInput?.focus()); } else { query = ''; results = { clients: [], projects: [], invoices: [], conversations: [] }; }"
     @keydown.meta.k.window.prevent="open = !open"
     @keydown.ctrl.k.window.prevent="open = !open"
     @keydown.escape.window="open = false"
@@ -74,7 +74,7 @@
                                         @click="open = false"
                                     >
                                         <span class="d-flex align-items-center justify-content-center thumb-md bg-light rounded-circle text-muted flex-shrink-0">
-                                            <i class="fs-6" :class="group === 'Client' ? 'icofont-user' : group === 'Project' ? 'icofont-briefcase' : 'icofont-bill'"></i>
+                                            <i class="fs-6" :class="group === 'Client' ? 'icofont-user' : group === 'Project' ? 'icofont-briefcase' : group === 'Conversation' ? 'icofont-envelope' : 'icofont-bill'"></i>
                                         </span>
                                         <div class="min-w-0">
                                             <div class="fw-medium text-truncate" x-text="item.label"></div>
@@ -85,7 +85,7 @@
                             </div>
                         </template>
 
-                        <template x-if="!loading && query.trim() && ! results.clients.length && ! results.projects.length && ! results.invoices.length">
+                        <template x-if="!loading && query.trim() && ! results.clients.length && ! results.projects.length && ! results.invoices.length && ! results.conversations.length">
                             <div class="text-center py-4 text-muted">No results found.</div>
                         </template>
                     </div>

@@ -7,38 +7,34 @@
 ])
 
 <td class="text-end">
-    <div class="dropdown">
-        <button type="button" class="btn btn-sm btn-light border-0" data-bs-toggle="dropdown" role="button"
-                aria-label="Actions for {{ $name }}" title="Actions">
-            <i class="icofont-navigation-menu"></i>
+    <div class="dropdown" x-data="{ open: false }">
+        <button type="button" class="btn btn-sm btn-light border-0" @click="open = !open" role="button"
+                aria-label="Actions for {{ $name }}" title="Actions" :aria-expanded="open">
+            <i class="icofont-navigation-menu" aria-hidden="true"></i>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end">
+        <ul class="dropdown-menu dropdown-menu-end" x-show="open" @click.outside="open = false" x-cloak>
             @if ($viewRoute)
                 <li>
-                    <a class="dropdown-item" href="{{ $viewRoute }}"><i class="icofont-eye me-2"></i>View</a>
+                    <a class="dropdown-item" href="{{ $viewRoute }}"><i class="icofont-eye me-2" aria-hidden="true"></i>View</a>
                 </li>
             @endif
             @if ($editRoute)
                 <li>
-                    <a class="dropdown-item" href="{{ $editRoute }}"><i class="icofont-edit me-2"></i>Edit</a>
+                    <a class="dropdown-item" href="{{ $editRoute }}"><i class="icofont-edit me-2" aria-hidden="true"></i>Edit</a>
                 </li>
             @endif
             @if ($pdfRoute)
                 <li>
-                    <a class="dropdown-item" href="{{ $pdfRoute }}"><i class="icofont-file-pdf me-2 text-danger"></i>Download PDF</a>
+                    <a class="dropdown-item" href="{{ $pdfRoute }}"><i class="icofont-file-pdf me-2 text-danger" aria-hidden="true"></i>Download PDF</a>
                 </li>
             @endif
             @if ($deleteRoute)
                 <li><hr class="dropdown-divider"></li>
                 <li>
-                    <form method="POST" action="{{ $deleteRoute }}" class="d-inline"
-                          onsubmit="return confirm('Delete {{ addslashes($name) }}? This action cannot be undone.');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="dropdown-item text-danger">
-                            <i class="icofont-trash me-2"></i>Delete
-                        </button>
-                    </form>
+                    <button type="button" class="dropdown-item text-danger"
+                            @click="open = false; $dispatch('open-delete-modal', { url: @js($deleteRoute), name: @js($name) })">
+                        <i class="icofont-trash me-2" aria-hidden="true"></i>Delete
+                    </button>
                 </li>
             @endif
         </ul>

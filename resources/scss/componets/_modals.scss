@@ -1,17 +1,238 @@
+/* ============================================================
+   Modal shell — one implementation for the whole app.
 
-// Modal
-.modal-content {
-    border: none;
+   Structure (resources/views/components/modal.blade.php):
+     .stak-modal             full-screen overlay
+     .stak-modal__backdrop   dim + blur layer (never the click target)
+     .stak-modal__content    the panel
+
+   IMPORTANT — visibility:
+   The overlay is `display: flex` here, never `display: none`. Alpine's x-show
+   only removes the inline display it set itself, so a CSS-level
+   `display: none` would beat it and the panel could never open. Pre-boot
+   hiding is handled by `x-cloak` (see resources/scss/app.scss) which Alpine
+   strips on start.
+
+   Enter/leave are CSS animations rather than x-transition: the element goes
+   display:none -> flex on open, which replays the animation every time with
+   no dependence on Alpine's transition machinery.
+   ============================================================ */
+
+// Tokens this partial consumes. Declared with !default so a theme can
+// pre-empt any of them before this file is imported.
+$modal-transition-duration: 160ms !default;
+$modal-frame-padding-y: 1.125rem !default;
+$modal-frame-padding-x: 1.5rem !default;
+$modal-body-padding: 1.5rem !default;
+$modal-title-font-size: 1.0625rem !default;
+$modal-title-font-weight: 600 !default;
+$modal-radius: 0.875rem !default;
+$modal-close-size: 2.25rem !default;
+
+.stak-modal {
+  position: fixed;
+  inset: 0;
+  z-index: $zindex-modal;
+
+  // `margin: auto` on the panel centres it on both axes without the
+  // top-clipping that `align-items: center` + `overflow: auto` causes.
+  display: flex;
+  padding: 2.5rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--bs-body-color);
 }
 
-.modal-header {
-    background-color: $gray-900;
-    .modal-title {
-        color: $white;
-        font-size: 15px;
-    }
-    
-    .btn-close {
-        font-size: 20px;
-    }
+.stak-modal.is-closing {
+  pointer-events: none;
+}
+
+.stak-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(15, 18, 25, 0.5);
+  backdrop-filter: blur(3px);
+  // No fill-mode on purpose: the visible end state lives in the base rules
+  // above, so if the animation never runs (throttled or non-compositing
+  // renderer, background tab) the overlay still paints. `both` would pin the
+  // element to its invisible first keyframe instead.
+  animation: stak-modal-backdrop-in $modal-transition-duration ease;
+}
+
+.stak-modal.is-closing .stak-modal__backdrop {
+  opacity: 0;
+  transition: opacity $modal-transition-duration ease;
+}
+
+.stak-modal__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 36rem;
+  max-height: calc(100vh - 5rem);
+  max-height: calc(100dvh - 5rem);
+  margin: auto;
+  // An elevated surface, not the page colour. `--bs-body-bg` is the app's
+  // page background (grey in light, near-black in dark) and made the panel
+  // read as a flat hole punched in the page rather than a raised sheet;
+  // `--bs-secondary-bg` is the same surface `.card` uses.
+  background: var(--bs-secondary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: $modal-radius;
+  box-shadow:
+    0 24px 64px -24px rgba(15, 18, 25, 0.4),
+    0 4px 16px rgba(15, 18, 25, 0.08);
+  // Fill-mode intentionally left at the default `none` (see the backdrop note).
+  animation: stak-modal-panel-in $modal-transition-duration cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.stak-modal.is-closing .stak-modal__content {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  transition:
+    opacity $modal-transition-duration ease,
+    transform $modal-transition-duration ease;
+}
+
+// Widths — the Blade component forwards Bootstrap's size names.
+.stak-modal.modal-sm .stak-modal__content { max-width: 26rem; }
+.stak-modal.modal-md .stak-modal__content { max-width: 36rem; }
+.stak-modal.modal-lg .stak-modal__content { max-width: 52rem; }
+.stak-modal.modal-xl .stak-modal__content { max-width: 66rem; }
+
+.stak-modal__header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: $modal-frame-padding-y $modal-frame-padding-x;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.stak-modal__heading {
+  min-width: 0;
+}
+
+.stak-modal__title {
+  margin: 0;
+  font-size: $modal-title-font-size;
+  font-weight: $modal-title-font-weight;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--bs-heading-color, var(--bs-body-color));
+}
+
+.stak-modal__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: var(--stak-ui-text-sm, 0.8125rem);
+  line-height: 1.45;
+  color: var(--bs-secondary-color);
+}
+
+// Ghost icon button: a bare glyph that only reveals a circular hover target.
+.stak-modal__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $modal-close-size;
+  height: $modal-close-size;
+  margin: -0.375rem -0.375rem -0.375rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color $modal-transition-duration ease,
+    color $modal-transition-duration ease;
+
+  &:hover {
+    background: rgba(var(--bs-body-color-rgb), 0.08);
+    color: var(--bs-body-color);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--stak-focus-ring, 0 0 0 3px rgba(232, 84, 22, 0.35));
+  }
+}
+
+.stak-modal__body {
+  flex: 1 1 auto;
+  padding: $modal-body-padding;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.stak-modal__footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  padding: 1rem $modal-frame-padding-x;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+// Danger variant tints the title only — the destructive action itself is
+// already carried by the danger submit button.
+.stak-modal--danger .stak-modal__title {
+  color: var(--stak-danger, var(--bs-danger));
+}
+
+@keyframes stak-modal-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes stak-modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .stak-modal {
+    padding: 1rem 0.75rem;
+  }
+
+  .stak-modal__content {
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .stak-modal__body,
+  .stak-modal__header,
+  .stak-modal__footer {
+    padding-left: 1.125rem;
+    padding-right: 1.125rem;
+  }
+}
+
+// Motion-sensitive users get the state change with no movement.
+@media (prefers-reduced-motion: reduce) {
+  .stak-modal__backdrop,
+  .stak-modal__content,
+  .stak-modal.is-closing .stak-modal__backdrop,
+  .stak-modal.is-closing .stak-modal__content {
+    animation: none;
+    transition: none;
+  }
 }
