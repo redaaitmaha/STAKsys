@@ -113,4 +113,23 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | The `stak` theme overrides Laravel's default markdown mail CSS with the
+    | brand orange and warm neutrals, so transactional email matches the app
+    | in both light and dark clients.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'stak',
+
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
 ];
