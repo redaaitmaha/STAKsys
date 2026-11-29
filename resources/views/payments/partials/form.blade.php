@@ -12,7 +12,7 @@
         'meta' => trim(($invoice->client?->name ?? '').' — '.number_format((float) $invoice->amount, 2)),
     ])->all();
 
-    $selectedInvoice = old('invoice_id', $payment->invoice_id ?? (request('invoice') ? $invoices->firstWhere('number', request('invoice'))?->id : null));
+    $selectedInvoice = old('invoice_id', $payment->invoice_id ?? (request('invoice_id') ?? ($invoices->firstWhere('number', request('invoice'))?->id ?? null)));
     $paidOn = old('paid_on', $payment->paid_on?->format('Y-m-d') ?? now()->format('Y-m-d'));
 @endphp
 

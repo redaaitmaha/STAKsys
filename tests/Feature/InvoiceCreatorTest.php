@@ -136,4 +136,26 @@ class InvoiceCreatorTest extends TestCase
     {
         $this->get(route('invoices.creator'))->assertRedirect(route('login'));
     }
+
+    public function test_creator_preselects_client_from_query_string(): void
+    {
+        $user = User::factory()->create();
+        $client = Client::create(['name' => 'Linked Co', 'email' => 'linked@co.ma']);
+
+        $response = $this->actingAs($user)->get(route('invoices.creator', ['client' => $client->slug]));
+
+        $response->assertOk();
+        // the wizard boots with that client selected on both the combobox and
+        // the Alpine state, so the live preview is populated immediately
+        $this->assertStringContainsString("clientId: '{$client->id}'", $response->getContent());
+    }
+
+    public function test_simple_create_page_is_retired(): void
+    {
+        // invoices are authored in the wizard only: the simple create page and
+        // its store route now live under the creator flow
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/invoices/create')->assertNotFound();
+    }
 }

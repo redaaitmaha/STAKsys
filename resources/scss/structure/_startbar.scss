@@ -4,7 +4,7 @@
   left: 0;
   width: var(--#{$prefix}startbar-width);
   background-color: var(--#{$prefix}startbar-bg);
-  transition: 0.3s;
+  transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
   z-index: 1005;
   box-shadow: $card-box-shadow;
   min-height: 100vh;
@@ -18,14 +18,14 @@
     padding: 4px;
     width: 100%;
     height: var(--#{$prefix}topbar-height);
-    transition: 0.3s;
+    transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
 
     .logo-sm {
       height: 38px;
     }
 
     .logo-lg {
-      transition: 0.3s;
+      transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
       margin-left: 4px;
     }
   }
@@ -44,7 +44,7 @@
       .menu-label {
         text-transform: uppercase;
         white-space: nowrap;
-        font-size: 11px;
+        font-size: var(--stak-ui-text-xs);
         font-weight: 400;
         letter-spacing: 0.5px;
         color: var(--#{$prefix}menu-label-color);
@@ -61,11 +61,11 @@
         .nav-link {
           position: relative;
           color: var(--#{$prefix}menu-link-color);
-          font-size: 13px;
+          font-size: var(--stak-ui-text-sm);
           font-weight: 500;
           display: flex;
           align-items: center;
-          border-radius: 10px;
+          border-radius: var(--stak-radius-tile);
           padding: 10px 16px;
           line-height: 20px;
           margin-bottom: 3px;
@@ -88,7 +88,7 @@
             left: -12px;
             top: 0;
             bottom: 0;
-            border-radius: 5px;
+            border-radius: var(--stak-radius-sm);
             width: 6px;
             background-color: transparent;
           }
@@ -97,7 +97,7 @@
             .menu-arrow {
               display: block;
               margin-left: auto;
-              transition: transform 0.2s;
+              transition: transform var(--stak-dur-quick) var(--stak-ease-out);
             }
 
             &[aria-expanded="true"] {
@@ -107,7 +107,7 @@
               }
 
               background-color: rgba($primary, 0.05);
-              border-radius: 10px;
+              border-radius: var(--stak-radius-tile);
 
               i,
               span {
@@ -137,7 +137,7 @@
                 width: 4px;
                 height: 4px;
                 border: 1px solid var(--#{$prefix}nav-link-disc-color);
-                border-radius: 50%;
+                border-radius: var(--stak-radius-chip);
                 background: rgba($nav-link-disc-color, 0.2);
                 left: 12px;
                 top: auto;
@@ -150,7 +150,7 @@
     }
 
     .menu-icon {
-      font-size: 20px;
+      font-size: var(--stak-ui-text-lg);
       margin-right: 16px;
       color: var(--#{$prefix}menu-icon-color);
 
@@ -186,7 +186,7 @@ html[data-bs-theme="dark"] {
   body[data-sidebar-size="collapsed"] {
     .startbar:not(:hover) {
       width: var(--#{$prefix}startbar-collapsed-width);
-      transition: 0.3s;
+      transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
 
       .brand {
         width: var(--#{$prefix}startbar-collapsed-width);
@@ -197,7 +197,7 @@ html[data-bs-theme="dark"] {
           .logo-lg {
             width: 0;
             margin-left: 0;
-            transition: 0.3s;
+            transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
           }
         }
       }
@@ -248,7 +248,7 @@ html[data-bs-theme="dark"] {
 
         .starbar-user {
           width: calc(var(--#{$prefix}startbar-collapsed-width) - 1px);
-          transition: 0.3s;
+          transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
 
           img.thumb-lg {
             height: 40px;
@@ -276,7 +276,7 @@ html[data-bs-theme="dark"] {
 
 .page-wrapper {
   .page-content {
-    transition: 0.3s;
+    transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
   }
 }
 
@@ -285,8 +285,20 @@ html[data-bs-theme="dark"] {
   // @media (max-width: 1023.98px) {
   body[data-sidebar-size="collapsed"] {
     .startbar {
-      // display: none;
+      // Under 1200px the sidebar is off-canvas by default and only the
+      // hamburger brings it in. Without display:none it stays a fixed
+      // 270px sheet covering ~72% of a 375px viewport.
+      display: none;
       margin-left: calc(var(--#{$prefix}startbar-width) * -1);
+    }
+  }
+
+  // Open state (hamburger toggles data-sidebar-size back to "default"):
+  // show the off-canvas drawer plus a click-away overlay to dismiss it.
+  body[data-sidebar-size="default"] {
+    .startbar {
+      display: block;
+      margin-left: 0;
     }
   }
 
@@ -351,7 +363,7 @@ html[data-bs-theme="dark"] {
     .page-wrapper {
       .page-content {
         width: 100%;
-        transition: 0.3s;
+        transition: margin-left var(--stak-dur-ui) var(--stak-ease-out), width var(--stak-dur-ui) var(--stak-ease-out);
         margin-left: 0;
       }
     }
@@ -359,7 +371,7 @@ html[data-bs-theme="dark"] {
 }
 
 .update-msg {
-  border-radius: 5px;
+  border-radius: var(--stak-radius-sm);
   padding: $card-spacer-y 12px;
   margin: 50px 16px 16px;
   position: relative;

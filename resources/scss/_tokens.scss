@@ -31,6 +31,15 @@ $stak-text-body:    1rem;
 $stak-text-small:   0.875rem;
 $stak-text-micro:   0.75rem;
 
+// Display numerals — the big standalone figures on the landing page (stats,
+// tier prices). They sit above the heading ramp and are deliberately fluid,
+// so they get their own steps rather than being squeezed onto the h-scale.
+// Ordered by max size: xl > lg > md > sm.
+$stak-text-numeral-xl: clamp(3.5rem, 2rem + 6vw, 5.5rem); // lead stat
+$stak-text-numeral-lg: clamp(2.5rem, 1.6rem + 3vw, 3.5rem); // mid stat
+$stak-text-numeral-md: clamp(2.5rem, 2rem + 2vw, 3.25rem); // tier price
+$stak-text-numeral-sm: clamp(2rem, 1.4rem + 2vw, 2.5rem); // base stat
+
 $stak-leading-display: 1.04;
 $stak-leading-tight:   1.2;
 $stak-leading-body:    1.6;
@@ -55,6 +64,16 @@ $stak-radius-tile:  0.75rem; // compact tiles
 $stak-radius-card:  1.25rem; // standard cards
 $stak-radius-hero:  1.75rem; // hero panels, feature anchors
 $stak-radius-shell: 2.5rem; // section shells, final CTA
+
+// Compact steps for controls and inner corners — the app UI needs radii the
+// hierarchy scale above cannot express. Bootstrap's $border-radius* are
+// aliased onto these in config/_variables.scss, so every button, input,
+// dropdown, card, modal and grouped table row resolves to one of five
+// values. Never write a raw radius in a component partial.
+$stak-radius-xs: 0.25rem; // 4px  — kbd, tags, tab tooltips, tiny chips
+$stak-radius-sm: 0.375rem; // 6px  — controls: buttons, inputs, grouped corners
+$stak-radius-md: 0.5rem; // 8px  — panels: cards, dropdowns, modals, grouped rows
+$stak-radius-lg: 1rem; // 16px — media, message bubbles
 
 // ---------- Elevation (three distinct levels) ----------
 $stak-shadow-flat:   0 1px 2px rgba(23, 17, 13, 0.04);
@@ -126,12 +145,24 @@ $stak-ui-text-2xl: 1.875rem;  // 30px — stat values
   --stak-text-display: #{$stak-text-display};
   --stak-text-h2: #{$stak-text-h2};
   --stak-text-h3: #{$stak-text-h3};
+  --stak-text-numeral-xl: #{$stak-text-numeral-xl};
+  --stak-text-numeral-lg: #{$stak-text-numeral-lg};
+  --stak-text-numeral-md: #{$stak-text-numeral-md};
+  --stak-text-numeral-sm: #{$stak-text-numeral-sm};
+  --stak-text-body: #{$stak-text-body};
+  --stak-text-small: #{$stak-text-small};
+  --stak-text-micro: #{$stak-text-micro};
 
   --stak-radius-chip: #{$stak-radius-chip};
   --stak-radius-tile: #{$stak-radius-tile};
   --stak-radius-card: #{$stak-radius-card};
   --stak-radius-hero: #{$stak-radius-hero};
   --stak-radius-shell: #{$stak-radius-shell};
+
+  --stak-radius-xs: #{$stak-radius-xs};
+  --stak-radius-sm: #{$stak-radius-sm};
+  --stak-radius-md: #{$stak-radius-md};
+  --stak-radius-lg: #{$stak-radius-lg};
 
   --stak-shadow-flat: #{$stak-shadow-flat};
   --stak-shadow-raised: #{$stak-shadow-raised};
@@ -140,6 +171,10 @@ $stak-ui-text-2xl: 1.875rem;  // 30px — stat values
   --stak-ease-out: #{$stak-ease-out};
   --stak-dur-quick: #{$stak-dur-quick};
   --stak-dur-ui: #{$stak-dur-ui};
+  // Consumed by the landing hero; without these two the `var()` references in
+  // _landing.scss resolve to nothing and the hero never animates.
+  --stak-dur-hero: #{$stak-dur-hero};
+  --stak-dur-sync: #{$stak-dur-sync};
 
   --stak-accent-50: #{$stak-accent-50};
   --stak-accent-100: #{$stak-accent-100};
@@ -167,6 +202,18 @@ $stak-ui-text-2xl: 1.875rem;  // 30px — stat values
   --stak-ui-text-lg: #{$stak-ui-text-lg};
   --stak-ui-text-xl: #{$stak-ui-text-xl};
   --stak-ui-text-2xl: #{$stak-ui-text-2xl};
+
+  // Spacing scale — the single source for margins, paddings and gaps.
+  // 1 = 4px … 7 = 48px; 8/9 for hero/section rhythm.
+  --stak-space-1: #{$stak-space-1};
+  --stak-space-2: #{$stak-space-2};
+  --stak-space-3: #{$stak-space-3};
+  --stak-space-4: #{$stak-space-4};
+  --stak-space-5: #{$stak-space-5};
+  --stak-space-6: #{$stak-space-6};
+  --stak-space-7: #{$stak-space-7};
+  --stak-space-8: #{$stak-space-8};
+  --stak-space-9: #{$stak-space-9};
 
   // Focus is never removed — it is restyled to the brand and stays
   // visible on every surface in both themes.
@@ -205,7 +252,7 @@ a:focus-visible,
 button:focus-visible {
   outline: none;
   box-shadow: var(--stak-focus-ring);
-  border-radius: var(--stak-radius-tile, 0.375rem);
+  border-radius: var(--stak-radius-sm);
 }
 
 // Disabled controls: visibly inert, not merely gray.

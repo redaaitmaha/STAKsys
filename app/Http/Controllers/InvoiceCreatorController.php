@@ -13,10 +13,17 @@ use Illuminate\View\View;
 
 class InvoiceCreatorController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $clients = Client::orderBy('name')->get();
+
+        // "+ New invoice" links pass the client's route key (?client=slug);
+        // the wizard opens with that client already selected.
+        $preselectedClient = $clients->firstWhere('slug', $request->query('client'));
+
         return view('invoices.creator', [
-            'clients' => Client::orderBy('name')->get(),
+            'clients' => $clients,
+            'preselectedClientId' => $preselectedClient?->id,
             'nextNumber' => InvoiceNumbering::peek(),
             'terms' => PaymentTerms::options(),
         ]);

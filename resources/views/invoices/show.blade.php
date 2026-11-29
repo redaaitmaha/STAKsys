@@ -1,16 +1,20 @@
 <x-app-layout>
     @section('title', $invoice->number)
 
+    @php
+        $displayStatus = $invoice->displayStatus();
+        $paymentCount = $invoice->payments()->count();
+    @endphp
+
     <x-slot name="header">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
+        <x-ui.page-header :title="$invoice->number">
+            <x-slot name="breadcrumbs">
                 <x-ui.breadcrumbs :items="[
                     ['label' => 'Invoices', 'url' => route('invoices.index')],
                     ['label' => $invoice->number, 'url' => null],
                 ]" />
-                <h4 class="mb-0 fw-semibold">{{ $invoice->number }}</h4>
-            </div>
-            <div class="d-flex gap-2">
+            </x-slot>
+            <x-slot name="actions">
                 @if (! in_array($invoice->status, ['written_off', 'disputed', 'paid']))
                     <x-modal name="writeOffInvoice" title="Write off invoice" size="sm" variant="danger" triggerLabel="Write off" triggerVariant="outline-danger">
                         <p class="fw-semibold text-danger mb-2">Write off {{ $invoice->number }}?</p>
@@ -19,7 +23,7 @@
                             @csrf
                         </form>
                         <x-slot name="footer">
-                            <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'writeOffInvoice')">Cancel</button>
+                            <x-ui.button variant="secondary" x-on:click="$dispatch('close-modal', 'writeOffInvoice')">Cancel</x-ui.button>
                             <x-ui.submit-button form="write-off-invoice-form" variant="danger" label="Write off" saving-label="Working…" />
                         </x-slot>
                     </x-modal>
@@ -30,7 +34,7 @@
                             @csrf
                         </form>
                         <x-slot name="footer">
-                            <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'disputeInvoice')">Cancel</button>
+                            <x-ui.button variant="secondary" x-on:click="$dispatch('close-modal', 'disputeInvoice')">Cancel</x-ui.button>
                             <x-ui.submit-button form="dispute-invoice-form" variant="danger" label="Dispute" saving-label="Working…" />
                         </x-slot>
                     </x-modal>
@@ -43,130 +47,101 @@
                             @csrf
                         </form>
                         <x-slot name="footer">
-                            <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'revertInvoice')">Cancel</button>
+                            <x-ui.button variant="secondary" x-on:click="$dispatch('close-modal', 'revertInvoice')">Cancel</x-ui.button>
                             <x-ui.submit-button form="revert-invoice-form" label="Revert" saving-label="Reverting…" />
                         </x-slot>
                     </x-modal>
                 @endif
-                <a href="{{ route('invoices.pdf', $invoice) }}" class="btn btn-outline-danger">
-                    <i class="icofont-file-pdf me-1"></i> PDF
-                </a>
+
+                <x-ui.button variant="outline-danger" :href="route('invoices.pdf', $invoice)" icon="file-pdf">PDF</x-ui.button>
+
                 @if (! in_array($invoice->status, ['paid', 'written_off', 'disputed']))
-                    <a href="{{ route('payments.create', ['invoice' => $invoice]) }}" class="btn btn-primary">
-                        <i class="icofont-money me-1"></i> Record Payment
-                    </a>
+                    <x-ui.button :href="route('payments.index', ['invoice_id' => $invoice->id, 'new' => 1])" icon="money">Record Payment</x-ui.button>
                 @endif
-                <button type="button" class="btn btn-outline-secondary" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'editInvoice'}))">
-                    <i class="icofont-edit me-1"></i> Edit
-                </button>
-            </div>
-        </div>
+
+                <x-ui.button variant="secondary" icon="edit" x-on:click="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'editInvoice'}))">
+                    Edit
+                </x-ui.button>
+            </x-slot>
+        </x-ui.page-header>
     </x-slot>
 
-    @php $displayStatus = $invoice->displayStatus(); @endphp
-
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row g-4 text-center text-md-start">
-                        <div class="col-6 col-md-3">
-                            <p class="text-muted mb-1 fs-13">Client</p>
-                            <p class="fw-medium mb-0"><a href="{{ route('clients.show', $invoice->client) }}" class="text-body">{{ $invoice->client->name }}</a></p>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <p class="text-muted mb-1 fs-13">Status</p>
-                            <p class="fw-medium mb-0"><x-status-badge :status="$displayStatus" /></p>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <p class="text-muted mb-1 fs-13">Issued</p>
-                            <p class="fw-medium mb-0">{{ $invoice->issue_date->format('Y-m-d') }}</p>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <p class="text-muted mb-1 fs-13">Due</p>
-                            <p class="fw-medium mb-0">{{ $invoice->due_date?->format('Y-m-d') ?? '—' }}</p>
-                        </div>
-                    </div>
-                </div>
+    <x-ui.card>
+        <div class="row g-4 text-center text-md-start">
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1 fs-13">Client</p>
+                <p class="fw-medium mb-0"><a href="{{ route('clients.show', $invoice->client) }}" class="text-body">{{ $invoice->client->name }}</a></p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1 fs-13">Status</p>
+                <p class="fw-medium mb-0"><x-status-badge :status="$displayStatus" /></p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1 fs-13">Issued</p>
+                <p class="fw-medium mb-0">{{ $invoice->issue_date->format('Y-m-d') }}</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <p class="text-muted mb-1 fs-13">Due</p>
+                <p class="fw-medium mb-0">{{ $invoice->due_date?->format('Y-m-d') ?? '—' }}</p>
             </div>
         </div>
-    </div>
+    </x-ui.card>
 
     <div class="row">
         <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <p class="text-muted mb-1 fs-13">Amount</p>
-                    <h4 class="fw-bold mb-0">{{ number_format($invoice->amount, 2) }}</h4>
-                </div>
-            </div>
+            <x-ui.card class="text-center">
+                <p class="text-muted mb-1 fs-13">Amount</p>
+                <h4 class="fw-bold mb-0">{{ number_format($invoice->amount, 2) }}</h4>
+            </x-ui.card>
         </div>
         <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <p class="text-muted mb-1 fs-13">Paid</p>
-                    <h4 class="fw-bold text-success mb-0">{{ number_format($invoice->paidAmount(), 2) }}</h4>
-                </div>
-            </div>
+            <x-ui.card class="text-center">
+                <p class="text-muted mb-1 fs-13">Paid</p>
+                <h4 class="fw-bold text-success mb-0">{{ number_format($invoice->paidAmount(), 2) }}</h4>
+            </x-ui.card>
         </div>
         <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <p class="text-muted mb-1 fs-13">Balance</p>
-                    <h4 class="fw-bold text-danger mb-0">{{ number_format($invoice->balance(), 2) }}</h4>
-                </div>
-            </div>
+            <x-ui.card class="text-center">
+                <p class="text-muted mb-1 fs-13">Balance</p>
+                <h4 class="fw-bold text-danger mb-0">{{ number_format($invoice->balance(), 2) }}</h4>
+            </x-ui.card>
         </div>
     </div>
 
     @if ($invoice->notes)
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body">
-                        <p class="mb-0 text-muted">{{ $invoice->notes }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-ui.card>
+            <p class="mb-0 text-muted">{{ $invoice->notes }}</p>
+        </x-ui.card>
     @endif
 
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex align-items-center justify-content-between">
-                    <h5 class="card-title mb-0">Payments</h5>
-                    <a href="{{ route('payments.create', ['invoice' => $invoice]) }}" class="text-primary fs-12">+ Record payment</a>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Paid on</th>
-                                    <th>Method</th>
-                                    <th class="text-end">Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($invoice->payments as $payment)
-                                    <tr>
-                                        <td>{{ $payment->paid_on->format('Y-m-d') }}</td>
-                                        <td>{{ $payment->method ?? '—' }}</td>
-                                        <td class="text-end fw-medium">{{ number_format($payment->amount, 2) }}</td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="3"><x-empty-state title="No payments recorded" message="Payments appear here as they come in." icon="icofont-credit-card" compact /></td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-ui.card title="Payments" flush>
+        <x-slot name="actions">
+            <a href="{{ route('payments.index', ['invoice_id' => $invoice->id, 'new' => 1]) }}" class="text-primary fs-12">+ Record payment</a>
+        </x-slot>
 
-    @php $paymentCount = $invoice->payments()->count(); @endphp
+        <x-ui.table>
+            <x-slot name="head">
+                <th>Paid on</th>
+                <th>Method</th>
+                <th class="text-end">Amount</th>
+            </x-slot>
+            <x-slot name="body">
+                @forelse ($invoice->payments as $payment)
+                    <tr>
+                        <td>{{ $payment->paid_on->format('Y-m-d') }}</td>
+                        <td>{{ $payment->method ?? '—' }}</td>
+                        <td class="text-end fw-medium">{{ number_format($payment->amount, 2) }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="3">
+                            <x-empty-state title="No payments recorded" message="Payments appear here as they come in." icon="icofont-credit-card" compact />
+                        </td>
+                    </tr>
+                @endforelse
+            </x-slot>
+        </x-ui.table>
+    </x-ui.card>
 
     <x-modal name="editInvoice" title="Edit Invoice" size="lg" :open="(bool) $errors->any()" :dismissible="true">
         <form id="edit-invoice-form" method="POST" action="{{ route('invoices.update', $invoice) }}" x-data="{
@@ -178,8 +153,11 @@
             @include('invoices.partials.form', ['withDescription' => true])
         </form>
         <x-slot name="footer">
-            <button type="button" class="btn btn-outline-danger me-auto" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'deleteInvoice'}))"><i class="icofont-trash me-1"></i> Delete</button>
-            <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'editInvoice')">Cancel</button>
+            <x-ui.button variant="outline-danger" class="me-auto" icon="trash"
+                         x-on:click="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'deleteInvoice'}))">
+                Delete
+            </x-ui.button>
+            <x-ui.button variant="secondary" x-on:click="$dispatch('close-modal', 'editInvoice')">Cancel</x-ui.button>
             <x-ui.submit-button form="edit-invoice-form" label="Update Invoice" />
         </x-slot>
     </x-modal>
@@ -191,7 +169,7 @@
             @csrf @method('DELETE')
         </form>
         <x-slot name="footer">
-            <button type="button" class="btn btn-light" @click="$dispatch('close-modal', 'deleteInvoice')">Cancel</button>
+            <x-ui.button variant="secondary" x-on:click="$dispatch('close-modal', 'deleteInvoice')">Cancel</x-ui.button>
             <x-ui.submit-button form="delete-invoice-form" variant="danger" icon="trash" label="Delete Invoice" saving-label="Deleting…" />
         </x-slot>
     </x-modal>

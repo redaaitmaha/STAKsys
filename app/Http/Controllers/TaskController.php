@@ -30,11 +30,6 @@ class TaskController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        return view('tasks.create', ['projects' => Project::orderBy('name')->get()]);
-    }
-
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);

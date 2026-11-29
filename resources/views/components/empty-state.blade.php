@@ -1,7 +1,7 @@
 @props([
     'title' => '',
     'message' => '',
-    'icon' => 'icofont-empty-box',
+    'icon' => 'icofont-box',
     'actionRoute' => null,
     'actionLabel' => '+ New',
     'trigger' => false,

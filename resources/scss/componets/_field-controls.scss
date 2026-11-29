@@ -45,7 +45,7 @@ $stak-control-height: calc(
   &--sm {
     width: 1.5rem;
     height: 1.5rem;
-    font-size: 0.6875rem;
+    font-size: var(--stak-ui-text-xs);
   }
 
   [data-bs-theme='dark'] & {
@@ -106,7 +106,7 @@ $stak-control-height: calc(
     top: 50%;
     right: 0.75rem;
     transform: translateY(-50%);
-    font-size: 0.7rem;
+    font-size: var(--stak-ui-text-xs);
     color: var(--bs-secondary-color);
     transition: transform var(--stak-dur-quick) var(--stak-ease-out);
   }
@@ -133,7 +133,7 @@ $stak-control-height: calc(
     padding: 0;
     border: 0;
     border-radius: var(--stak-radius-chip);
-    font-size: 0.7rem;
+    font-size: var(--stak-ui-text-xs);
     line-height: 1;
     color: var(--bs-secondary-color);
     background: transparent;
@@ -208,7 +208,7 @@ $stak-control-height: calc(
     width: 100%;
     padding: 0.5rem 0.625rem;
     border: 0;
-    border-radius: 0.5rem;
+    border-radius: var(--stak-radius-tile);
     text-align: left;
     color: var(--bs-body-color);
     background: transparent;
@@ -246,7 +246,7 @@ $stak-control-height: calc(
 
   &__tick {
     flex-shrink: 0;
-    font-size: 0.75rem;
+    font-size: var(--stak-ui-text-xs);
     color: var(--stak-accent-600);
   }
 
@@ -344,7 +344,7 @@ $stak-control-height: calc(
     min-width: 0;
     padding: 0.375rem 0.625rem;
     border: 1px solid transparent;
-    border-radius: 0.5rem;
+    border-radius: var(--stak-radius-tile);
     font-size: var(--stak-ui-text-sm);
     font-weight: 500;
     line-height: 1.25;
@@ -476,7 +476,7 @@ $stak-control-height: calc(
     padding: 0;
     border: 0;
     border-radius: var(--stak-radius-chip);
-    font-size: 0.85rem;
+    font-size: var(--stak-ui-text-md);
     color: var(--bs-secondary-color);
     background: transparent;
     transition: background-color var(--stak-dur-quick) var(--stak-ease-out),

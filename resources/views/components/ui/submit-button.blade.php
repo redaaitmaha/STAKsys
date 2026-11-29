@@ -15,7 +15,7 @@
 <button
     type="submit"
     form="{{ $form }}"
-    class="btn btn-{{ $variant }} stak-submit"
+    {{ $attributes->class(['btn', "btn-{$variant}", 'stak-submit']) }}
     x-data="{ saving: false }"
     @submit.window="if ($event.target.id === '{{ $form }}') saving = true"
     :disabled="saving"

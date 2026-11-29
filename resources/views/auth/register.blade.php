@@ -45,7 +45,7 @@
                     <div class="form-group mb-0 row">
                         <div class="col-12">
                             <div class="d-grid mt-3">
-                                <button class="btn btn-primary" type="submit">Register <i class="icofont-registration ms-1"></i></button>
+                                <button class="btn btn-primary" type="submit">Register <i class="icofont-id-card ms-1"></i></button>
                             </div>
                         </div>
                     </div>

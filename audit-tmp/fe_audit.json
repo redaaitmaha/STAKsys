@@ -1,0 +1,832 @@
+{
+ "scss_files": 56,
+ "scss_lines": 38956,
+ "hex_distinct": 137,
+ "hex_total_occurrences": 220,
+ "hex_top": [
+  [
+   "fff",
+   29
+  ],
+  [
+   "ffffff",
+   7
+  ],
+  [
+   "1c1714",
+   5
+  ],
+  [
+   "2b2d3b",
+   4
+  ],
+  [
+   "f4f6f9",
+   4
+  ],
+  [
+   "96a0b5",
+   4
+  ],
+  [
+   "ef4444",
+   3
+  ],
+  [
+   "dc2626",
+   3
+  ],
+  [
+   "e85416",
+   3
+  ],
+  [
+   "17110d",
+   3
+  ],
+  [
+   "f09433",
+   3
+  ],
+  [
+   "202221",
+   3
+  ],
+  [
+   "95a0c5",
+   3
+  ],
+  [
+   "eee",
+   3
+  ],
+  [
+   "ff628c",
+   3
+  ],
+  [
+   "059669",
+   2
+  ],
+  [
+   "2a180f",
+   2
+  ],
+  [
+   "e2e5e9",
+   2
+  ],
+  [
+   "343635",
+   2
+  ],
+  [
+   "313341",
+   2
+  ],
+  [
+   "dcdde0",
+   2
+  ],
+  [
+   "1da1f2",
+   2
+  ]
+ ],
+ "hex_used_once": 104,
+ "rgb_occurrences": 49,
+ "font_family_decls": 388,
+ "font_family_distinct": 19,
+ "font_family_values": [
+  "\"Font Awesome 5 Free\"",
+  "\"Line Awesome Free\"",
+  "$font-family-base !important",
+  "$input-btn-font-family",
+  "$input-font-family",
+  "'Font Awesome 5 Brands'",
+  "'Font Awesome 5 Free'",
+  "'Font Awesome 6 Brands'",
+  "'Font Awesome 6 Free'",
+  "'FontAwesome'",
+  "'Line Awesome Brands'",
+  "'Line Awesome Free'",
+  "IcoFont",
+  "IcoFont !important",
+  "inherit",
+  "null",
+  "var(--fa-style-family, \"Font Awesome 6 Free\")",
+  "var(--stak-font-body)",
+  "var(--stak-font-display)"
+ ],
+ "radius_distinct": 70,
+ "radius_top": [
+  [
+   "var(--#{$prefix}border-radius)",
+   18
+  ],
+  [
+   "var(--stak-radius-chip)",
+   17
+  ],
+  [
+   "50%",
+   16
+  ],
+  [
+   "9999px",
+   11
+  ],
+  [
+   "var(--stak-radius-tile)",
+   10
+  ],
+  [
+   "10px",
+   8
+  ],
+  [
+   "4px",
+   8
+  ],
+  [
+   "8px",
+   7
+  ],
+  [
+   "var(--stak-radius-hero)",
+   6
+  ],
+  [
+   "999px",
+   5
+  ],
+  [
+   "3px",
+   5
+  ],
+  [
+   "var(--stak-radius-card)",
+   4
+  ],
+  [
+   "0.5rem",
+   4
+  ],
+  [
+   "calc(var(--#{$prefix}border-radius) - 2px)",
+   3
+  ],
+  [
+   "1rem",
+   3
+  ],
+  [
+   "5px",
+   3
+  ],
+  [
+   "6px",
+   2
+  ],
+  [
+   "var(--stak-radius-shell)",
+   2
+  ],
+  [
+   "12px",
+   2
+  ],
+  [
+   "$input-border-radius",
+   2
+  ]
+ ],
+ "transition_shorthand": 71,
+ "transition_duration_decls": [
+  [
+   "0.01ms !important",
+   2
+  ],
+  [
+   "0s",
+   2
+  ],
+  [
+   "160ms !default",
+   1
+  ],
+  [
+   ".6s",
+   1
+  ],
+  [
+   ".3s",
+   1
+  ]
+ ],
+ "animation_shorthand": [
+  [
+   "var(--fa-animation-duration, 1s)",
+   14
+  ],
+  [
+   "a-animate-blink 1s step-start 0s infinite",
+   5
+  ],
+  [
+   "la-spin 2s infinite linear",
+   4
+  ],
+  [
+   "la-spin 1s infinite steps(8)",
+   4
+  ],
+  [
+   "none",
+   3
+  ],
+  [
+   "0.01ms !important",
+   2
+  ],
+  [
+   "var(--fa-animation-duration, 2s)",
+   2
+  ],
+  [
+   "1ms",
+   2
+  ],
+  [
+   "icofont-spin 2s infinite linear",
+   2
+  ],
+  [
+   "icofont-spin 1s infinite steps(8)",
+   2
+  ],
+  [
+   "stak-sync-pulse 2.4s var(--stak-ease-out) infinite",
+   1
+  ],
+  [
+   "stak-band-drift 20s ease-in-out infinite alternate",
+   1
+  ]
+ ],
+ "breakpoints": [
+  [
+   "1024px",
+   10
+  ],
+  [
+   "768px",
+   9
+  ],
+  [
+   "900px",
+   8
+  ],
+  [
+   "767px",
+   4
+  ],
+  [
+   "767.98px",
+   3
+  ],
+  [
+   "1199.98px",
+   2
+  ],
+  [
+   "575.98px",
+   2
+  ],
+  [
+   "1023.98px",
+   2
+  ],
+  [
+   "1280px",
+   1
+  ],
+  [
+   "991.98px",
+   1
+  ],
+  [
+   "680px",
+   1
+  ],
+  [
+   "660px",
+   1
+  ],
+  [
+   "568px",
+   1
+  ],
+  [
+   "380px",
+   1
+  ]
+ ],
+ "zindex_distinct": 16,
+ "zindex_top": [
+  [
+   "1",
+   7
+  ],
+  [
+   "-1",
+   4
+  ],
+  [
+   "1000",
+   4
+  ],
+  [
+   "0",
+   3
+  ],
+  [
+   "2",
+   3
+  ],
+  [
+   "100",
+   1
+  ],
+  [
+   "60",
+   1
+  ],
+  [
+   "$zindex-modal",
+   1
+  ],
+  [
+   "9999",
+   1
+  ],
+  [
+   "50",
+   1
+  ],
+  [
+   "20",
+   1
+  ],
+  [
+   "10",
+   1
+  ],
+  [
+   "500",
+   1
+  ],
+  [
+   "var(--fa-stack-z-index, auto)",
+   1
+  ],
+  [
+   "1005",
+   1
+  ],
+  [
+   "1003",
+   1
+  ]
+ ],
+ "css_custom_props_declared": 95,
+ "css_custom_props_top": [
+  [
+   "--pill-color",
+   6
+  ],
+  [
+   "--pill-soft",
+   6
+  ],
+  [
+   "--stak-accent-soft",
+   3
+  ],
+  [
+   "--insight-edge",
+   3
+  ],
+  [
+   "--insight-tint",
+   3
+  ],
+  [
+   "--insight-chip-bg",
+   3
+  ],
+  [
+   "--insight-chip-border",
+   3
+  ],
+  [
+   "--stak-ink",
+   2
+  ],
+  [
+   "--stak-ink-muted",
+   2
+  ],
+  [
+   "--stak-line",
+   2
+  ],
+  [
+   "--stak-surface",
+   2
+  ],
+  [
+   "--stak-success",
+   2
+  ],
+  [
+   "--stak-success-soft",
+   2
+  ],
+  [
+   "--stak-warning",
+   2
+  ],
+  [
+   "--stak-warning-soft",
+   2
+  ],
+  [
+   "--stak-danger",
+   2
+  ],
+  [
+   "--stak-danger-soft",
+   2
+  ],
+  [
+   "--stak-info",
+   2
+  ],
+  [
+   "--stak-info-soft",
+   2
+  ],
+  [
+   "--stak-focus-ring",
+   2
+  ],
+  [
+   "--fa-style-family-classic",
+   2
+  ],
+  [
+   "--stak-accent",
+   1
+  ],
+  [
+   "--stak-accent-deep",
+   1
+  ],
+  [
+   "--stak-font-display",
+   1
+  ],
+  [
+   "--stak-font-body",
+   1
+  ],
+  [
+   "--stak-text-display",
+   1
+  ],
+  [
+   "--stak-text-h2",
+   1
+  ],
+  [
+   "--stak-text-h3",
+   1
+  ],
+  [
+   "--stak-radius-chip",
+   1
+  ],
+  [
+   "--stak-radius-tile",
+   1
+  ]
+ ],
+ "view_files": 122,
+ "inline_style_attrs": 92,
+ "inline_style_with_hex": 11,
+ "inline_style_blocks": 3,
+ "components_total": 43,
+ "components_unused": [
+  "danger-button",
+  "faq-item",
+  "feature-tile",
+  "input-label",
+  "pricing-tier",
+  "primary-button",
+  "secondary-button",
+  "stat-tile",
+  "testimonial-card",
+  "text-input",
+  "ui.card",
+  "ui.field",
+  "ui.table",
+  "workflow-step"
+ ],
+ "components_top_usage": [
+  [
+   "input-error",
+   80
+  ],
+  [
+   "ui.submit-button",
+   35
+  ],
+  [
+   "modal",
+   34
+  ],
+  [
+   "skeleton",
+   14
+  ],
+  [
+   "empty-state",
+   13
+  ],
+  [
+   "stak-logo",
+   13
+  ],
+  [
+   "ui.combobox",
+   11
+  ],
+  [
+   "status-badge",
+   10
+  ],
+  [
+   "responsive-nav-link",
+   8
+  ],
+  [
+   "ui.date-picker",
+   8
+  ],
+  [
+   "nav-link",
+   6
+  ],
+  [
+   "table-actions",
+   5
+  ],
+  [
+   "ui.breadcrumbs",
+   5
+  ],
+  [
+   "ui.stat-card",
+   5
+  ],
+  [
+   "ui.pill-select",
+   4
+  ],
+  [
+   "auth-session-status",
+   3
+  ],
+  [
+   "ui.currency-input",
+   3
+  ],
+  [
+   "copy-field",
+   2
+  ],
+  [
+   "dropdown-link",
+   2
+  ],
+  [
+   "toast",
+   2
+  ],
+  [
+   "application-logo",
+   1
+  ],
+  [
+   "calendar-week",
+   1
+  ],
+  [
+   "command-palette",
+   1
+  ],
+  [
+   "dropdown",
+   1
+  ],
+  [
+   "notifications",
+   1
+  ],
+  [
+   "stax-insight",
+   1
+  ],
+  [
+   "ui.button",
+   1
+  ],
+  [
+   "ui.delete-confirm",
+   1
+  ],
+  [
+   "ui.page-header",
+   1
+  ],
+  [
+   "danger-button",
+   0
+  ]
+ ],
+ "inputs_visible": 104,
+ "inputs_with_id": 68,
+ "inputs_with_aria_label": 0,
+ "images": 18,
+ "images_without_alt": 6,
+ "icon_only_buttons_no_aria": [
+  "<button type=\"button\" class=\"stak-combobox__option\" role=\"option\" :id=\"optionId(index)\" :aria-selected=\"String",
+  "<button class=\"nav-link mobile-menu-btn nav-icon\" id=\"togglemenu\" onclick=\"toggleSidebar()\">",
+  "<button @click=\"open = ! open\" class=\"inline-flex items-center justify-center p-2 rounded-md text-gray-400 hov",
+  "<button type=\"button\" class=\"btn btn-light border-0 flex-shrink-0\" title=\"Attach a file\" @click=\"$refs.file.cl",
+  "<button type=\"submit\" class=\"btn btn-primary flex-shrink-0\" :disabled=\"sending\">"
+ ],
+ "module_state_coverage": {
+  "auth": {
+   "views": 6,
+   "empty_state": 0,
+   "spinner_or_loading": 0,
+   "error_block": 11,
+   "toast_or_flash": 4,
+   "wire_targets": 0,
+   "alpine_data": 0,
+   "inline_style": 0
+  },
+  "calendar": {
+   "views": 1,
+   "empty_state": 0,
+   "spinner_or_loading": 0,
+   "error_block": 2,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 1,
+   "inline_style": 10
+  },
+  "clients": {
+   "views": 4,
+   "empty_state": 6,
+   "spinner_or_loading": 8,
+   "error_block": 28,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 1,
+   "inline_style": 1
+  },
+  "components": {
+   "views": 43,
+   "empty_state": 0,
+   "spinner_or_loading": 42,
+   "error_block": 6,
+   "toast_or_flash": 32,
+   "wire_targets": 0,
+   "alpine_data": 12,
+   "inline_style": 21
+  },
+  "errors": {
+   "views": 4,
+   "empty_state": 0,
+   "spinner_or_loading": 0,
+   "error_block": 0,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 0,
+   "inline_style": 0
+  },
+  "invoices": {
+   "views": 8,
+   "empty_state": 3,
+   "spinner_or_loading": 10,
+   "error_block": 18,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 7,
+   "inline_style": 29
+  },
+  "layouts": {
+   "views": 3,
+   "empty_state": 0,
+   "spinner_or_loading": 0,
+   "error_block": 1,
+   "toast_or_flash": 3,
+   "wire_targets": 0,
+   "alpine_data": 1,
+   "inline_style": 2
+  },
+  "mail": {
+   "views": 5,
+   "empty_state": 0,
+   "spinner_or_loading": 0,
+   "error_block": 0,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 0,
+   "inline_style": 0
+  },
+  "messages": {
+   "views": 3,
+   "empty_state": 4,
+   "spinner_or_loading": 5,
+   "error_block": 0,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 2,
+   "inline_style": 1
+  },
+  "payments": {
+   "views": 5,
+   "empty_state": 1,
+   "spinner_or_loading": 5,
+   "error_block": 6,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 5,
+   "inline_style": 0
+  },
+  "portal": {
+   "views": 8,
+   "empty_state": 5,
+   "spinner_or_loading": 0,
+   "error_block": 10,
+   "toast_or_flash": 5,
+   "wire_targets": 0,
+   "alpine_data": 0,
+   "inline_style": 2
+  },
+  "profile": {
+   "views": 4,
+   "empty_state": 0,
+   "spinner_or_loading": 1,
+   "error_block": 15,
+   "toast_or_flash": 1,
+   "wire_targets": 0,
+   "alpine_data": 2,
+   "inline_style": 2
+  },
+  "projects": {
+   "views": 5,
+   "empty_state": 4,
+   "spinner_or_loading": 7,
+   "error_block": 4,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 1,
+   "inline_style": 2
+  },
+  "tasks": {
+   "views": 5,
+   "empty_state": 3,
+   "spinner_or_loading": 5,
+   "error_block": 2,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 1,
+   "inline_style": 3
+  },
+  "vendor": {
+   "views": 16,
+   "empty_state": 0,
+   "spinner_or_loading": 0,
+   "error_block": 0,
+   "toast_or_flash": 0,
+   "wire_targets": 0,
+   "alpine_data": 0,
+   "inline_style": 2
+  }
+ }
+}

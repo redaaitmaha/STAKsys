@@ -57,7 +57,7 @@ File: STAK App Css
   background: linear-gradient(90deg, #e2e5e9 25%, #f0f2f5 50%, #e2e5e9 75%);
   background-size: 200% 100%;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
-  border-radius: 0.375rem;
+  border-radius: var(--stak-radius-tile);
 }
 .skeleton-card {
   height: 120px;
@@ -87,7 +87,7 @@ File: STAK App Css
   height: 3px;
   background: rgba(255,255,255,0.85);
   animation: toast-countdown linear forwards;
-  border-radius: 0 0 0.375rem 0.375rem;
+  border-radius: 0 0 var(--stak-radius-sm) var(--stak-radius-sm);
 }
 @keyframes toast-countdown {
   from { width: 100%; }

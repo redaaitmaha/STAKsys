@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>STAK — Full Project Report</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  @page :first { margin-top: 14mm; }
+
+  :root {
+    --ink: #1c1f2b;
+    --ink-soft: #4a5060;
+    --ink-faint: #767d8d;
+    --line: #dfe3ec;
+    --line-soft: #eef1f6;
+    --accent: #e85416;
+    --accent-soft: #fff3ec;
+    --surface: #ffffff;
+    --tint: #f7f9fb;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    border-top: 5px solid var(--accent);
+    padding-top: 18px;
+    margin-bottom: 22px;
+  }
+  .cover .kicker {
+    font-size: 8.5pt; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 8px;
+  }
+  .cover h1 { font-size: 25pt; line-height: 1.12; margin: 0 0 6px; letter-spacing: -.02em; }
+  .cover .sub { font-size: 12pt; color: var(--ink-soft); margin: 0 0 16px; font-weight: 400; }
+  .cover .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    background: var(--tint);
+  }
+  .cover .meta div { padding: 9px 12px; border-right: 1px solid var(--line); }
+  .cover .meta div:last-child { border-right: 0; }
+  .cover .meta dt {
+    font-size: 7.5pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 3px;
+  }
+  .cover .meta dd { margin: 0; font-size: 10pt; font-weight: 600; }
+
+  /* ---------- Headings ---------- */
+  h2 {
+    font-size: 14pt; margin: 26px 0 10px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--line); letter-spacing: -.01em;
+    break-after: avoid; page-break-after: avoid;
+  }
+  h2 .num { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  h3 {
+    font-size: 11pt; margin: 18px 0 7px; color: var(--ink);
+    break-after: avoid; page-break-after: avoid;
+  }
+  h4 { font-size: 9.5pt; margin: 13px 0 5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .07em; }
+
+  p { margin: 0 0 9px; }
+  ul, ol { margin: 0 0 10px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  strong { font-weight: 650; }
+  a { color: var(--accent); text-decoration: none; }
+
+  code, .mono {
+    font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    font-size: 8.6pt; background: var(--tint); padding: 1px 4px;
+    border-radius: 3px; border: 1px solid var(--line-soft);
+  }
+  pre {
+    font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    font-size: 8.4pt; line-height: 1.45; background: var(--tint);
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 5px; padding: 9px 11px; margin: 0 0 11px;
+    white-space: pre-wrap; break-inside: avoid; page-break-inside: avoid;
+  }
+  pre code { background: none; border: 0; padding: 0; }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%; border-collapse: collapse; margin: 0 0 13px;
+    font-size: 8.8pt; break-inside: avoid; page-break-inside: avoid;
+  }
+  caption {
+    caption-side: top; text-align: left; font-size: 8pt; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint);
+    padding: 0 0 5px;
+  }
+  th {
+    text-align: left; font-weight: 650; font-size: 8.2pt;
+    text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft);
+    border-bottom: 1.5px solid var(--ink-soft); padding: 5px 7px; vertical-align: bottom;
+  }
+  td { padding: 5px 7px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #fbfcfe; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.compact td, table.compact th { padding: 3.5px 6px; }
+
+  /* ---------- Callouts ---------- */
+  .note, .warn, .good {
+    border-radius: 6px; padding: 9px 12px; margin: 0 0 12px;
+    border: 1px solid var(--line); border-left: 3px solid var(--ink-faint);
+    background: var(--tint); font-size: 9.2pt;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .warn { border-left-color: #c02626; background: #fdf4f4; }
+  .good { border-left-color: #16803c; background: #f2faf5; }
+  .note { border-left-color: var(--accent); background: var(--accent-soft); }
+  .note p:last-child, .warn p:last-child, .good p:last-child { margin-bottom: 0; }
+
+  /* ---------- Severity + tags ---------- */
+  .tag {
+    display: inline-block; font-size: 7.4pt; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; padding: 1.5px 6px; border-radius: 20px;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .tag.high { background: #fbe9e9; color: #a01c1c; border-color: #f2c9c9; }
+  .tag.med  { background: #fdf3e3; color: #8a5a08; border-color: #f0dcb4; }
+  .tag.low  { background: #eef1f6; color: #4a5060; border-color: #dde3ec; }
+  .tag.ok   { background: #e9f7ee; color: #14612f; border-color: #c6e8d3; }
+
+  .kv { font-size: 9pt; }
+  .kv td:first-child { width: 34%; color: var(--ink-soft); }
+
+  .cols2 { column-count: 2; column-gap: 20px; }
+  .cols2 > * { break-inside: avoid; }
+
+  .pagebreak { break-before: page; page-break-before: always; }
+  .avoid { break-inside: avoid; page-break-inside: avoid; }
+
+  footer.foot {
+    margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--line);
+    font-size: 8pt; color: var(--ink-faint);
+    display: flex; justify-content: space-between;
+  }
+
+  .legend { font-size: 8.4pt; color: var(--ink-soft); margin: -6px 0 12px; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <p class="kicker">Engineering &amp; Delivery Report</p>
+  <h1>STAK — Studio Management Platform</h1>
+  <p class="sub">Full-project technical audit, feature inventory, and technical-debt assessment</p>
+  <dl class="meta">
+    <div><dt>Report date</dt><dd>23 September 2026</dd></div>
+    <div><dt>Repository</dt><dd>STAK (<span class="mono">main</span>)</dd></div>
+    <div><dt>Stack</dt><dd>Laravel 13 · PHP 8.3 · MySQL 8.4</dd></div>
+    <div><dt>Test status</dt><dd>260 tests · 0 failures</dd></div>
+  </dl>
+</header>
+
+<p>
+  This report describes the STAK application as it exists on disk today. Every figure, table and
+  file path in it was read from the running codebase, the live database schema, the built asset
+  bundle and the test runner — not from specification documents. Where a claim could not be
+  verified directly, it is marked as such.
+</p>
+
+<div class="note">
+  <p><strong>Read this first — the work is uncommitted.</strong> The repository's last commit is
+  <span class="mono">7a2710f “Format codebase with Laravel Pint”</span>. Everything built since
+  then — the entire messaging subsystem, the client portal, transactional email, the URL/routing
+  overhaul and the design-system pass — exists only as <strong>144 uncommitted files</strong> in the
+  working tree. There is no committed checkpoint to fall back to.</p>
+</div>
+
+<h2><span class="num">1</span>Executive summary</h2>
+
+<p>
+  STAK is a multi-tenant SaaS application for a small creative studio. It combines the internal
+  operations a studio needs — clients, projects, tasks, invoices, payments, a calendar and a
+  command palette — with two things that distinguish it from a generic CRM: a <strong>real-time
+  message thread that spans the studio/client boundary</strong>, and a <strong>separate client-facing
+  portal</strong> with its own authentication, invoice payment through Stripe, and its own copy of the
+  message thread.
+</p>
+
+<p>
+  The architecture is a conventional, well-disciplined Laravel monolith on a server-rendered Blade
+  front end. There is no separate API layer for the UI, no SPA router, and no state-management
+  library; interactivity is Alpine.js attributes plus five small vanilla-JS modules. That choice
+  keeps the surface area small and the failure modes local, and the codebase is consistent about it.
+</p>
+
+<p>
+  The engineering risk in this project is not in the domain logic — that is coherent, tested, and
+  guarded by an explicit multi-tenancy contract. The risk is concentrated in three places:
+</p>
+
+<ol>
+  <li><strong>Delivery risk.</strong> 144 files of uncommitted work sitting on a single working tree,
+      with no branch, no review, and no checkpoint.</li>
+  <li><strong>Front-end payload.</strong> Roughly 930&nbsp;KB of uncompressed CSS is linked per page,
+      of which about a third is a byte-for-byte duplicate; and approximately 5&nbsp;MB of icon fonts
+      ship for two icon libraries the application never uses.</li>
+  <li><strong>Unused tooling.</strong> Tailwind CSS, PostCSS-Tailwind and a React component are
+      configured or present but wired to nothing, which means build time is spent on output that is
+      discarded.</li>
+</ol>
+
+<p>
+  The domain features themselves are in good shape, and the test suite is a genuine asset rather
+  than a ceremonial one — it includes dedicated tests for ownership isolation, URL-key exposure and
+  cross-tenant access, which are exactly the things that go wrong silently.
+</p>
+
+<h3>Scorecard</h3>
+
+<table>
+  <caption>Project health by area</caption>
+  <thead>
+    <tr><th>Area</th><th>Assessment</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Domain modelling &amp; migrations</td><td><span class="tag ok">Strong</span></td><td>29 migrations, 11 domain tables, immutable ownership columns added by a dedicated hardening migration</td></tr>
+    <tr><td>Multi-tenancy &amp; authorization</td><td><span class="tag ok">Strong</span></td><td>Global <code>owner</code> scope, <code>ConversationPolicy</code>, separate <code>client</code> guard, two dedicated isolation test files</td></tr>
+    <tr><td>Automated tests</td><td><span class="tag ok">Strong</span></td><td>35 files, 260 tests, 846 assertions, green</td></tr>
+    <tr><td>Real-time messaging</td><td><span class="tag ok">Working</span></td><td>Reverb + private channels, authorized in <code>channels.php</code>, covered by <code>MessagingBroadcastTest</code></td></tr>
+    <tr><td>Client portal &amp; payments</td><td><span class="tag ok">Working</span></td><td>Own guard and shell, Stripe Checkout + signed webhook, 31 portal tests</td></tr>
+    <tr><td>Transactional email</td><td><span class="tag ok">Working</span></td><td>5 mailables, branded markdown theme, daily overdue scheduler</td></tr>
+    <tr><td>Design system</td><td><span class="tag med">Partial</span></td><td>13 <code>x-ui.*</code> components and a complete token layer; no stray inline <code>&lt;style&gt;</code> blocks remain outside the three deliberate ones, but 92 inline <code>style=</code> attributes survive across views — 20 of them on the invoice creator</td></tr>
+    <tr><td>Front-end payload</td><td><span class="tag high">Needs work</span></td><td>930&nbsp;KB CSS linked per page (~305&nbsp;KB of it duplicated); ~5&nbsp;MB of unused icon fonts</td></tr>
+    <tr><td>Build tooling</td><td><span class="tag med">Needs work</span></td><td>Tailwind configured but dead; orphan React file; dead PostCSS pass</td></tr>
+    <tr><td>Source control hygiene</td><td><span class="tag high">At risk</span></td><td>144 uncommitted files; last commit predates all recent feature work</td></tr>
+  </tbody>
+</table>
+
+<div class="pagebreak"></div>
+<h2><span class="num">2</span>Technology stack</h2>
+
+<table>
+  <caption>Runtime and framework</caption>
+  <thead><tr><th>Layer</th><th>Choice</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Language</td><td>PHP <code>^8.3</code></td><td>Runtime in use: 8.3.30 (Laragon)</td></tr>
+    <tr><td>Framework</td><td>Laravel <code>^13.17</code></td><td>Monolith, Blade-rendered, no API-only split</td></tr>
+    <tr><td>Database</td><td>MySQL 8.4.3</td><td>19 tables: 11 domain, 8 framework</td></tr>
+    <tr><td>Web server</td><td>Laragon (Apache) + <code>artisan serve</code></td><td>Local dev only; <code>stak.test</code> and <code>127.0.0.1:8000</code> both serve the app</td></tr>
+    <tr><td>Queue</td><td>Database driver</td><td><code>QUEUE_CONNECTION=database</code>; queue worker is a separate process that must be run</td></tr>
+    <tr><td>Mailer</td><td><code>log</code> in local</td><td><code>MAIL_MAILER=log</code> — mail is rendered to <code>laravel.log</code>, never delivered locally</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <caption>Backend packages</caption>
+  <thead><tr><th>Package</th><th>Version</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td><code>laravel/framework</code></td><td>^13.17</td><td>Application core</td></tr>
+    <tr><td><code>laravel/reverb</code></td><td>*</td><td>Self-hosted WebSocket server (real-time messaging)</td></tr>
+    <tr><td><code>barryvdh/laravel-dompdf</code></td><td>*</td><td>Invoice PDF rendering</td></tr>
+    <tr><td><code>laravel/tinker</code></td><td>^3.0</td><td>REPL</td></tr>
+    <tr><td><code>laravel/breeze</code></td><td>^2.4</td><td>Scaffolded the agency auth flow</td></tr>
+    <tr><td><code>laravel/pint</code></td><td>^1.27</td><td>Code style; <span class="tag low">3 files currently fail</span></td></tr>
+    <tr><td><code>phpunit/phpunit</code></td><td>^12.5.12</td><td>Test runner (Laravel's <code>artisan test</code> wrapper)</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <caption>Front-end packages</caption>
+  <thead><tr><th>Package</th><th>Version</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td><code>alpinejs</code></td><td>^3.4.2</td><td><span class="tag ok">Actively used</span> — every interactive component</td></tr>
+    <tr><td><code>bootstrap</code></td><td>^5.3.3</td><td><span class="tag ok">Actively used</span> — grid, utilities, dropdowns, theme variables</td></tr>
+    <tr><td><code>flatpickr</code></td><td>^4.6.13</td><td><span class="tag ok">Actively used</span> — the only runtime dependency</td></tr>
+    <tr><td><code>laravel-echo</code></td><td>^2.5.0</td><td><span class="tag ok">Actively used</span> — sets <code>window.Echo</code></td></tr>
+    <tr><td><code>pusher-js</code></td><td>^8.6.0</td><td><span class="tag ok">Actively used</span> — Reverb speaks the Pusher protocol</td></tr>
+    <tr><td><code>sass</code></td><td>^1.77.6</td><td><span class="tag ok">Actively used</span></td></tr>
+    <tr><td><code>vite</code></td><td>^5.0</td><td><span class="tag ok">Actively used</span></td></tr>
+    <tr><td><code>tailwindcss</code> + <code>@tailwindcss/forms</code></td><td>^3.1.0 / ^0.5.2</td><td><span class="tag high">Dead</span> — see §11.3</td></tr>
+    <tr><td><code>autoprefixer</code>, <code>postcss</code></td><td>^10 / ^8</td><td><span class="tag med">Runs, but only to feed the dead Tailwind pass</span></td></tr>
+    <tr><td><code>axios</code></td><td>^1.6.4</td><td><span class="tag low">Loaded via <code>bootstrap.js</code>; the UI uses <code>fetch</code></span></td></tr>
+  </tbody>
+</table>
+
+<h3>Build pipeline</h3>
+
+<p>
+  Four Vite entry points are declared in <code>vite.config.js</code>:
+  <code>resources/scss/app.scss</code>, <code>resources/scss/icons.scss</code>,
+  <code>resources/scss/landing.scss</code> and <code>resources/js/app.js</code>.
+  The layouts load the first two plus the JS entry. The application is served in
+  <strong>built-assets mode</strong>: <code>public/hot</code> does not exist, so the browser always
+  loads <code>public/build/*</code>. Editing SCSS or JS has no effect until <code>npm run build</code>
+  is run.
+</p>
+
+<pre><code>npm run build     # Vite 5, ~15 s
+php artisan view:clear   # required after any Blade edit</code></pre>
+
+<div class="pagebreak"></div>
+<h2><span class="num">3</span>Architecture and code layout</h2>
+
+<p>
+  The layout is a stock Laravel structure with one deliberate exception: routing is split across
+  seven files rather than one, so that the “new” routes and the backward-compatibility redirects
+  cannot be edited into each other.
+</p>
+
+<table>
+  <caption>Directory map</caption>
+  <thead><tr><th>Path</th><th>Contents</th><th class="num">Lines</th></tr></thead>
+  <tbody>
+    <tr><td><code>app/Models</code></td><td>12 Eloquent models + 3 concerns (<code>BelongsToUser</code>, <code>HasSlug</code>, <code>HasUuid</code>)</td><td class="num">—</td></tr>
+    <tr><td><code>app/Http/Controllers</code></td><td>29 controllers (24 agency, 5 portal)</td><td class="num">—</td></tr>
+    <tr><td><code>app/Support</code></td><td>11 service classes — the domain logic that does not belong in a controller</td><td class="num">—</td></tr>
+    <tr><td><code>app/Mail</code></td><td>5 mailables</td><td class="num">—</td></tr>
+    <tr><td><code>app/Events</code></td><td><code>MessageSent</code>, <code>MessageReceived</code></td><td class="num">—</td></tr>
+    <tr><td><code>app/Policies</code></td><td><code>ConversationPolicy</code></td><td class="num">—</td></tr>
+    <tr><td><code>app/Console/Commands</code></td><td><code>SendOverdueInvoiceReminders</code></td><td class="num">—</td></tr>
+    <tr><td><code>app/</code> (total)</td><td>All PHP application code</td><td class="num">5,394</td></tr>
+    <tr><td><code>resources/views</code></td><td>122 Blade templates plus 43 shared component files (30 general, 13 in the <code>x-ui.*</code> design system)</td><td class="num">10,516</td></tr>
+    <tr><td><code>resources/scss</code> + <code>resources/js</code></td><td>App CSS/JS, of which <strong>28,911 lines are bundled icon-font CSS</strong></td><td class="num">39,867</td></tr>
+    <tr><td><code>tests</code></td><td>35 files, 260 tests</td><td class="num">5,202</td></tr>
+    <tr><td><code>routes/</code></td><td>7 route files, 422 lines, 116 routes</td><td class="num">422</td></tr>
+  </tbody>
+</table>
+
+<h3>3.1 Service classes in <code>app/Support</code></h3>
+
+<p>
+  This is the cleanest part of the backend. Anything with a rule — how an invoice number is
+  allocated, how payment terms become a due date, whether a Stripe session counts as settled —
+  lives here rather than in a controller.
+</p>
+
+<table class="compact">
+  <caption>Support layer</caption>
+  <thead><tr><th>Class</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td><code>ConversationStarter</code></td><td>Finds or creates the conversation between the studio and a client (or a client’s project), with participants</td></tr>
+    <tr><td><code>MessageBroadcaster</code></td><td>Fires the broadcast event for a new message</td></tr>
+    <tr><td><code>MessageNotifier</code></td><td>Debounced email fallback when a participant has not read a message within a delay</td></tr>
+    <tr><td><code>InvoiceNumbering</code></td><td>Allocates the next <code>INV-00000</code> number</td></tr>
+    <tr><td><code>PaymentTerms</code></td><td>Turns a payment-terms string into a due date</td></tr>
+    <tr><td><code>StripeGateway</code></td><td>Checkout session creation and retrieval; <code>configured()</code> gates the whole flow</td></tr>
+    <tr><td><code>StripePaymentRecorder</code></td><td>Records a payment from a settled session, idempotently</td></tr>
+    <tr><td><code>CalendarItems</code></td><td>Assembles tasks into calendar buckets</td></tr>
+    <tr><td><code>StaxNotifications</code></td><td>In-app notification creation and read state</td></tr>
+    <tr><td><code>StaxTips</code></td><td>Content for the dashboard insight card</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">4</span>Feature inventory</h2>
+
+<table>
+  <caption>Agency-side modules</caption>
+  <thead><tr><th>Module</th><th>Controller</th><th class="num">Actions</th><th>Capabilities</th></tr></thead>
+  <tbody>
+    <tr><td>Authentication</td><td><code>Auth/*</code> (9)</td><td class="num">—</td><td>Register, login, email verification, password reset, password confirmation</td></tr>
+    <tr><td>Dashboard</td><td><code>DashboardController</code></td><td class="num">1</td><td>Stat cards, “needs attention”, calendar widget, insight card</td></tr>
+    <tr><td>Clients</td><td><code>ClientController</code></td><td class="num">11</td><td>CRUD plus portal invite, portal link generation, set password, revoke access</td></tr>
+    <tr><td>Projects</td><td><code>ProjectController</code></td><td class="num">7</td><td>CRUD, slug-addressed, client-scoped filtering</td></tr>
+    <tr><td>Tasks</td><td><code>TaskController</code></td><td class="num">8</td><td>CRUD, soft delete, restore, status and priority, calendar quick-create</td></tr>
+    <tr><td>Invoices</td><td><code>InvoiceController</code></td><td class="num">10</td><td>CRUD, PDF export, write-off, dispute, revert-to-sent, status lifecycle</td></tr>
+    <tr><td>Invoices (wizard)</td><td><code>InvoiceCreatorController</code></td><td class="num">2</td><td>Multi-step creator with live preview, line items and tax</td></tr>
+    <tr><td>Payments</td><td><code>PaymentController</code></td><td class="num">8</td><td>CRUD, soft delete, restore, Stripe session linkage</td></tr>
+    <tr><td>Calendar</td><td><code>CalendarController</code></td><td class="num">1</td><td>Month grid with tasks, quick create per day</td></tr>
+    <tr><td>Messages</td><td><code>MessageController</code></td><td class="num">6</td><td>Inbox, thread, send, start conversation, mark read, unread count</td></tr>
+    <tr><td>Notifications</td><td><code>NotificationController</code></td><td class="num">1</td><td>Mark all read</td></tr>
+    <tr><td>Command palette</td><td><code>CommandPaletteController</code></td><td class="num">1</td><td>Cross-entity search (⌘K)</td></tr>
+    <tr><td>Export</td><td><code>ExportController</code></td><td class="num">6</td><td>CSV for clients, projects, tasks, invoices, payments; invoice PDF</td></tr>
+    <tr><td>Insights</td><td><code>StaxInsightController</code></td><td class="num">1</td><td>Dismiss the dashboard tip</td></tr>
+    <tr><td>Profile</td><td><code>ProfileController</code></td><td class="num">3</td><td>Studio branding, currency, bank details, avatar, delete account</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <caption>Client portal modules</caption>
+  <thead><tr><th>Module</th><th>Controller</th><th class="num">Actions</th><th>Capabilities</th></tr></thead>
+  <tbody>
+    <tr><td>Session</td><td><code>Portal\SessionController</code></td><td class="num">5</td><td>Login, logout, token-based password setup</td></tr>
+    <tr><td>Dashboard</td><td><code>Portal\DashboardController</code></td><td class="num">1</td><td>Own invoices, project status, unread messages</td></tr>
+    <tr><td>Invoices</td><td><code>Portal\InvoiceController</code></td><td class="num">4</td><td>List, view, Stripe Checkout, post-payment reconciliation</td></tr>
+    <tr><td>Messages</td><td><code>Portal\MessageController</code></td><td class="num">5</td><td>Same thread UI as the agency side, scoped to the client</td></tr>
+    <tr><td>Stripe webhook</td><td><code>Portal\StripeWebhookController</code></td><td class="num">1</td><td>Signed webhook; settles the invoice server-side</td></tr>
+  </tbody>
+</table>
+
+<div class="pagebreak"></div>
+<h2><span class="num">5</span>Data model</h2>
+
+<p>
+  The schema is 19 tables: 11 domain tables and 8 Laravel framework tables
+  (<code>cache</code>, <code>cache_locks</code>, <code>jobs</code>, <code>job_batches</code>,
+  <code>failed_jobs</code>, <code>sessions</code>, <code>migrations</code>,
+  <code>password_reset_tokens</code>). Row counts below are from the live development database and
+  are indicative of the current test data, not of production volume.
+</p>
+
+<h3>5.1 Tenancy root</h3>
+
+<table class="compact">
+  <caption><code>users</code> — the studio account (5 rows)</caption>
+  <thead><tr><th>Column</th><th>Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>bigint, PK</td><td></td></tr>
+    <tr><td><code>name</code>, <code>email</code> (unique), <code>password</code></td><td>varchar</td><td>Login identity</td></tr>
+    <tr><td><code>avatar</code></td><td>varchar, nullable</td><td>Profile image</td></tr>
+    <tr><td><code>logo</code>, <code>brand_name</code>, <code>brand_address</code>, <code>brand_phone</code></td><td>varchar, nullable</td><td>Studio branding printed on invoices and shown in the portal</td></tr>
+    <tr><td><code>currency</code></td><td>varchar(3), not null</td><td>Currency for money fields</td></tr>
+    <tr><td><code>tax_id</code>, <code>bank_details</code></td><td>varchar, nullable</td><td>Appear on the invoice PDF</td></tr>
+    <tr><td><code>email_verified_at</code>, <code>remember_token</code></td><td>timestamp / varchar</td><td>Framework auth</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 Domain tables</h3>
+
+<table class="compact">
+  <caption>Owned tables — every one carries <code>user_id</code></caption>
+  <thead><tr><th>Table</th><th>Rows</th><th>Key columns</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>clients</code></td><td class="num">16</td>
+      <td><code>user_id</code>, <code>name</code>, <code>slug</code> <em>unique</em>, <code>email</code>, <code>password</code>, <code>invitation_token</code>, address fields, <code>tax_id</code>, <code>notes</code></td>
+      <td>Extends <code>Authenticatable</code>; this table is the portal’s auth provider. <code>password</code> and <code>invitation_token</code> were added by a dedicated migration so portal accounts are opt-in.</td>
+    </tr>
+    <tr>
+      <td><code>projects</code></td><td class="num">12</td>
+      <td><code>user_id</code>, <code>client_id</code>, <code>name</code>, <code>slug</code> <em>unique</em>, <code>status</code>, <code>budget</code>, <code>starts_on</code>, <code>ends_on</code></td>
+      <td>Slug is auto-generated from the name with a collision suffix.</td>
+    </tr>
+    <tr>
+      <td><code>tasks</code></td><td class="num">29</td>
+      <td><code>user_id</code>, <code>project_id</code>, <code>title</code>, <code>status</code>, <code>priority</code>, <code>due_on</code>, <code>deleted_at</code></td>
+      <td>Soft-deleted; restorable. <code>status</code> and <code>priority</code> are free-form varchars, validated at the controller layer.</td>
+    </tr>
+    <tr>
+      <td><code>invoices</code></td><td class="num">13</td>
+      <td><code>user_id</code>, <code>client_id</code>, <code>number</code>, <code>status</code>, <code>issue_date</code>, <code>due_date</code>, <code>amount</code>, <code>discount</code>, <code>tax_rate</code>, <code>tax_exempt</code>, <code>currency</code>, <code>payment_terms</code>, <code>payment_method</code>, <code>payment_details</code>, <code>sent_at</code>, <code>last_reminded_at</code></td>
+      <td>Route key is <code>number</code> (<code>INV-00001</code>). <code>last_reminded_at</code> is what caps reminder frequency.</td>
+    </tr>
+    <tr>
+      <td><code>invoice_items</code></td><td class="num">16</td>
+      <td><code>invoice_id</code>, <code>description</code>, <code>quantity</code>, <code>unit_price</code>, <code>sort_order</code></td>
+      <td>Line items; the invoice total is computed from these plus tax, and a hidden <code>amount</code> field carries a fallback.</td>
+    </tr>
+    <tr>
+      <td><code>payments</code></td><td class="num">6</td>
+      <td><code>user_id</code>, <code>invoice_id</code>, <code>uuid</code>, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>stripe_session_id</code> <em>unique</em>, <code>deleted_at</code></td>
+      <td>Soft-deleted. The unique Stripe session id is what makes webhook recording idempotent.</td>
+    </tr>
+    <tr>
+      <td><code>stax_notifications</code></td><td class="num">0</td>
+      <td><code>user_id</code>, <code>key</code>, <code>read_at</code></td>
+      <td>Lightweight in-app notification rows keyed by string, not by morph target.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="compact">
+  <caption>Messaging tables — deliberately <em>not</em> owned by <code>user_id</code></caption>
+  <thead><tr><th>Table</th><th>Rows</th><th>Key columns</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>conversations</code></td><td class="num">2</td>
+      <td><code>uuid</code> <em>unique</em>, <code>subject</code>, <code>conversationable_type</code>/<code>_id</code>, <code>last_message_at</code></td>
+      <td>Polymorphic: a conversation hangs off a client <em>or</em> a project. <code>last_message_at</code> exists so the inbox can sort without touching <code>messages</code>.</td>
+    </tr>
+    <tr>
+      <td><code>conversation_participants</code></td><td class="num">4</td>
+      <td><code>conversation_id</code>, <code>user_id</code> <em>nullable</em>, <code>client_id</code> <em>nullable</em>, <code>role</code>, <code>read_at</code>, <code>notified_at</code></td>
+      <td>One row per side. Exactly one of <code>user_id</code>/<code>client_id</code> is set; <code>role</code> records which. <code>read_at</code> drives unread counts, <code>notified_at</code> debounces email.</td>
+    </tr>
+    <tr>
+      <td><code>messages</code></td><td class="num">14</td>
+      <td><code>uuid</code> <em>unique</em>, <code>conversation_id</code>, <code>sender_type</code>, <code>sender_id</code>, <code>body</code>, <code>attachment_path</code></td>
+      <td>Polymorphic sender (<code>User</code> or <code>Client</code>), which is what lets one thread be shared by both sides.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>5.3 Public URLs and route keys</h3>
+
+<div class="note">
+  <p><strong>Design rule in force:</strong> names are readable, money and messages are not
+  enumerable, and every URL that changed shape still resolves from its old form. This is enforced by
+  tests (<code>RouteKeyTest</code>, 15 cases) rather than by convention alone.</p>
+</div>
+
+<table class="compact">
+  <caption>Route key per model</caption>
+  <thead><tr><th>Model</th><th><code>getRouteKeyName()</code></th><th>Example URL</th><th>Rationale</th></tr></thead>
+  <tbody>
+    <tr><td><code>Client</code></td><td><code>slug</code></td><td><span class="mono">/clients/antlr-express-x4k2</span></td><td>Names are not sensitive; readable URLs help</td></tr>
+    <tr><td><code>Project</code></td><td><code>slug</code></td><td><span class="mono">/projects/brand-refresh</span></td><td>Same</td></tr>
+    <tr><td><code>Invoice</code></td><td><code>number</code></td><td><span class="mono">/portal/invoices/INV-00042</span></td><td>Padded and prefixed so it does not read as a raw row id</td></tr>
+    <tr><td><code>Payment</code></td><td><code>uuid</code></td><td><span class="mono">/payments/9f1c…</span></td><td>Financial record</td></tr>
+    <tr><td><code>Conversation</code></td><td><code>uuid</code></td><td><span class="mono">/messages/4b7e…</span></td><td>Private correspondence</td></tr>
+    <tr><td><code>Message</code></td><td><code>uuid</code></td><td>—</td><td>Private correspondence</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <p><strong>Worth an explicit decision:</strong> invoice numbers are sequential
+  (<code>INV-00001</code>, <code>INV-00002</code>, …). They are not raw row ids, but they drive a
+  generator that increments by one, so a client who holds <code>INV-00007</code> can guess that
+  <code>INV-00006</code> exists. This is <strong>not currently exploitable</strong> — the portal’s
+  <code>authorizeInvoice()</code> does <code>abort_unless($invoice->client_id === $this->client()->id, 403)</code>,
+  and that path is covered by tests. It is nonetheless a design weakness if invoice URLs are ever
+  shared, forwarded, or logged, since the number is both the identifier and a public document
+  reference. Adding an unguessable component (or accepting the trade-off in writing) would close it.</p>
+</div>
+
+<div class="pagebreak"></div>
+<h2><span class="num">6</span>Routing architecture</h2>
+
+<p>
+  Routing is split across seven files (422 lines total, 116 routes, 109 named). The split is
+  load-bearing: <code>routes/web.php</code> deliberately <code>require</code>s
+  <code>routes/legacy.php</code> <em>first</em>, so the numeric-id compatibility routes are
+  registered before the slug/uuid ones and therefore match first.
+</p>
+
+<table class="compact">
+  <caption>Route files</caption>
+  <thead><tr><th>File</th><th class="num">Lines</th><th>Contains</th></tr></thead>
+  <tbody>
+    <tr><td><code>web.php</code></td><td class="num">81</td><td>Agency side, behind <code>auth</code>; includes <code>legacy.php</code> at the top</td></tr>
+    <tr><td><code>legacy.php</code></td><td class="num">106</td><td>301 redirects from every superseded numeric-id URL (agency and portal), each with <code>-&gt;whereNumber('id')</code></td></tr>
+    <tr><td><code>portal.php</code></td><td class="num">71</td><td>The <code>/portal</code> prefix, <code>client</code> guard, plus the <code>/client/*</code> historical redirect and the Stripe webhook</td></tr>
+    <tr><td><code>auth.php</code></td><td class="num">59</td><td>Breeze auth routes</td></tr>
+    <tr><td><code>channels.php</code></td><td class="num">62</td><td>Three broadcast channel authorizations</td></tr>
+    <tr><td><code>console.php</code></td><td class="num">24</td><td>The <code>invoices:remind-overdue</code> daily schedule</td></tr>
+    <tr><td><code>api.php</code></td><td class="num">19</td><td>Bare Laravel default; unused</td></tr>
+  </tbody>
+</table>
+
+<h3>6.1 The two route surfaces</h3>
+
+<pre><code>AGENCY  (routes/web.php, middleware ['auth', 'verified'] where required)
+
+  /dashboard
+  /clients                            /clients/{client:slug}
+    POST /clients/{client}/invite | /portal-link | /portal-password | /portal-revoke
+  /projects                           /projects/{project:slug}
+  /tasks                              /tasks/{task}          POST /tasks/{task}/restore
+  /invoices                           /invoices/{invoice:number}
+    GET  /invoices/{invoice}/pdf      POST /invoices/{invoice}/write-off | dispute | revert-to-sent
+  /invoices/create-flow               (the multi-step creator)
+  /payments                           /payments/{payment}    POST /payments/{payment}/restore
+  /calendar
+  /messages                           /messages/{conversation:uuid}
+    POST /messages | /messages/start  POST /messages/{conversation}/read   GET /messages/unread-count
+  /search                             /notifications/read    /stax-insight/dismiss
+  /export/{clients|projects|tasks|invoices|payments}
+  /profile
+
+CLIENT PORTAL  (routes/portal.php, prefix 'portal', guard 'client')
+
+  /portal                       ← the dashboard; /portal/dashboard 301s here
+  /portal/login                 /portal/password-setup/{token}
+  /portal/invoices              /portal/invoices/{invoice:number}
+    POST /portal/invoices/{invoice}/pay    GET /portal/invoices/{invoice}/paid
+  /portal/messages              /portal/messages/{conversation:uuid}
+  POST /stripe/webhook          ← outside the prefix; verified by signature, not session</code></pre>
+
+<div class="good">
+  <p><strong>Zero-downtime migration done properly.</strong> Every URL whose identifier changed
+  shape has a redirect registered in <code>legacy.php</code>, guarded by <code>-&gt;whereNumber('id')</code>
+  so a numeric-looking slug can never be stolen by the compatibility route. That matters because
+  <strong>invoice links were already emailed to clients</strong> before the change — a 404 there
+  would have been a customer-visible failure. The legacy routes are also authenticated and
+  tenant-scoped, so they cannot be used to probe for other studios’ records; both properties are
+  asserted in tests.</p>
+</div>
+
+<h2><span class="num">7</span>Real-time messaging subsystem</h2>
+
+<p>
+  This is the most technically involved part of the application, and the only place where the
+  architecture is genuinely event-driven.
+</p>
+
+<h3>7.1 Transport</h3>
+
+<table class="kv">
+  <tbody>
+    <tr><td>Server</td><td>Laravel Reverb, listening on <code>127.0.0.1:8080</code></td></tr>
+    <tr><td>Protocol</td><td>Pusher protocol, spoken by <code>laravel-echo</code> + <code>pusher-js</code> on the client</td></tr>
+    <tr><td>Connection</td><td><code>BROADCAST_CONNECTION=reverb</code>; app key <code>staklocaldevkey</code></td></tr>
+    <tr><td>Rationale</td><td>Self-hosted, so no per-connection Pusher bill and no vendor lock-in on the message bus</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <p><strong>Reverb is a required process, and its absence is loud but survivable.</strong> If
+  <code>reverb:start</code> is not running, the app still renders — but every page logs
+  <code>WebSocket connection … ERR_CONNECTION_REFUSED</code> and live messages, the notification
+  badge and the dashboard push tile all silently stop updating. Nothing in the UI says
+  “real-time is offline”. A supervisor (or a documented dev script) and a visible degraded state
+  would both be worthwhile.</p>
+</div>
+
+<h3>7.2 Channels and authorization</h3>
+
+<pre><code>Broadcast::channel('conversation.{conversationId}', function (User|Client|null $viewer, string $id) { … });  // participants only
+Broadcast::channel('app.user.{userId}',         function (User $user,   string $userId)   { … });
+Broadcast::channel('app.client.{clientId}',     function (Client $client, string $clientId) { … });</code></pre>
+
+<p>
+  The conversation channel accepts <em>either</em> principal type and resolves participation through
+  the participant rows — the same rule the HTTP controller enforces, expressed twice, once for the
+  HTTP request and once for the socket. The channel file is a separate, auditable place for that
+  rule, which is the right shape.
+</p>
+
+<h3>7.3 Message flow</h3>
+
+<pre><code>POST /messages/{conversation}            (or /portal/messages/{conversation})
+  → StoreMessageRequest                 validates body + attachment
+  → Gate::authorize('reply', $conversation)     ConversationPolicy
+  → Message created (uuid assigned on creating)
+  → MessageSent / MessageReceived broadcast on PrivateChannel('conversation.{uuid}')
+  → MessageBroadcaster                  pushes the serialized message + sender identity
+  → MessageNotifier::schedule()         email fallback, debounced via participants.notified_at
+  → conversations.last_message_at touched   so the inbox sorts without joining messages
+
+GET /messages/unread-count               → Conversation::unreadTotalFor(null, $viewer)
+                                           excludes the viewer's own participant row via read_at</code></pre>
+
+<p>
+  Three implementation details are worth calling out because they are the ones that usually go
+  wrong, and here they are handled:
+</p>
+
+<ul>
+  <li><strong>Unread counts read from the participant row, not the message table.</strong>
+      <code>read_at</code> lives on <code>conversation_participants</code>, so an unread count is one
+      indexed comparison per conversation rather than a correlated subquery over messages.</li>
+  <li><strong>The inbox is denormalized for sorting.</strong> <code>last_message_at</code> on
+      <code>conversations</code> means the conversation list needs no aggregate over
+      <code>messages</code>.</li>
+  <li><strong>Email is debounced by <code>notified_at</code>, not by a timer.</strong> The notifier
+      records that it notified, so a burst of messages produces one email.</li>
+</ul>
+
+<h3>7.4 Front end</h3>
+
+<p>
+  <code>resources/js/echo.js</code> configures <code>window.Echo</code>;
+  <code>resources/js/components/conversation-thread.js</code> is the Alpine factory that subscribes to
+  the private channel and appends incoming messages to the thread without a reload. It is registered
+  as <code>window.conversationThread</code> in <code>app.js</code> before
+  <code>Alpine.start()</code> — a detail that matters, because Alpine evaluates
+  <code>x-data</code> against globals during its DOM walk, and a factory registered afterwards
+  produces an inert component.
+</p>
+
+<div class="pagebreak"></div>
+<h2><span class="num">8</span>Client portal and payments</h2>
+
+<p>
+  The portal is a second application inside the same codebase: its own guard, its own provider, its
+  own layout, its own controllers, and its own message views. It shares the models, the support
+  layer and the design tokens — which is what makes it feel like the same product without giving
+  clients access to studio internals.
+</p>
+
+<table class="kv">
+  <tbody>
+    <tr><td>Guard</td><td><code>client</code> (session driver)</td></tr>
+    <tr><td>Provider</td><td><code>clients</code> → <code>App\Models\Client</code>, which extends <code>Authenticatable</code></td></tr>
+    <tr><td>Separation</td><td>Distinct guard from <code>web</code>, so a studio session can never satisfy a portal route or vice versa</td></tr>
+    <tr><td>Onboarding</td><td>Studio generates an invite; the client sets a password through a token URL (<code>invitation_token</code> → <code>/portal/password-setup/{token}</code>)</td></tr>
+    <tr><td>Revocation</td><td><code>POST /clients/{client}/portal-revoke</code> clears portal credentials</td></tr>
+  </tbody>
+</table>
+
+<h3>8.1 Payment flow</h3>
+
+<pre><code>Client opens  GET  /portal/invoices/{invoice:number}
+   → authorizeInvoice()            abort_unless($invoice->client_id === $this->client()->id, 403)
+
+Client clicks Pay → POST /portal/invoices/{invoice}/pay
+   → StripeGateway::configured()   false → the pay button degrades instead of erroring
+   → StripeGateway::createCheckoutSession($invoice, $client)
+   → redirect to Stripe
+
+Stripe returns  GET /portal/invoices/{invoice}/paid?session_id=…
+   → retrieveCheckoutSession(); if payment_status === 'paid' → StripePaymentRecorder::record()
+
+Stripe calls    POST /stripe/webhook                (no session, no CSRF)
+   → signature verified against the signing secret
+   → StripePaymentRecorder::record()   idempotent on payments.stripe_session_id UNIQUE</code></pre>
+
+<div class="good">
+  <p><strong>Two-source reconciliation, done deliberately.</strong> The webhook is treated as the
+  source of truth, but the return URL reconciles too, so a local environment with no webhook tunnel
+  still settles the invoice. The <code>payments.stripe_session_id</code> unique index is what makes
+  it safe to run both paths — a duplicate record attempt is rejected at the database, not by a
+  check-then-insert race.</p>
+</div>
+
+<div class="note">
+  <p><strong>Local caveat:</strong> <code>STRIPE_KEY</code>, <code>STRIPE_SECRET</code> and
+  <code>STRIPE_WEBHOOK_SECRET</code> are all empty in <code>.env</code>. The code handles this
+  (<code>StripeGateway::configured()</code> gates the flow), so nothing breaks — but the payment path
+  is therefore <strong>not exercisable end-to-end locally</strong> as the environment currently stands.</p>
+</div>
+
+<h2><span class="num">9</span>Transactional email</h2>
+
+<table class="compact">
+  <caption>Mailables</caption>
+  <thead><tr><th>Class</th><th>Trigger</th><th>Audience</th><th>Contains</th></tr></thead>
+  <tbody>
+    <tr><td><code>InvoiceCreated</code></td><td>Invoice generated</td><td>Client</td><td>“View &amp; Pay” button linking to the portal invoice</td></tr>
+    <tr><td><code>PaymentReceived</code></td><td>Payment recorded</td><td>Client + studio</td><td>Confirmation / notification</td></tr>
+    <tr><td><code>InvoiceOverdueReminder</code></td><td><code>invoices:remind-overdue</code>, daily 09:00</td><td>Client</td><td>Overdue notice; frequency capped by <code>invoices.last_reminded_at</code></td></tr>
+    <tr><td><code>WelcomeToPortal</code></td><td>Portal account created</td><td>Client</td><td>Set-password link</td></tr>
+    <tr><td><code>NewMessageNotification</code></td><td>Message unread after a delay</td><td>Participant</td><td>Debounced per conversation via <code>notified_at</code></td></tr>
+  </tbody>
+</table>
+
+<p>
+  Templates are Laravel markdown mailables, with the vendor mail theme published at
+  <code>resources/views/vendor/mail/html/themes</code> and restyled to the orange brand, so both
+  light and dark email clients inherit readable defaults. Ten tests cover the mailables
+  (<code>TransactionalEmailTest</code>), plus five for the reminder scheduler
+  (<code>InvoiceReminderTest</code>).
+</p>
+
+<h3>9.1 Scheduled work</h3>
+
+<pre><code>// routes/console.php
+Schedule::command('invoices:remind-overdue')
+    ->dailyAt('09:00')
+    ->withoutOverlapping()
+    ->onOneServer();</code></pre>
+
+<p>
+  Correctly guarded for a multi-server deployment. Note that a scheduler process must be running
+  (<code>php artisan schedule:work</code> or cron) for this to fire at all — the same operational
+  caveat as the queue worker and Reverb.
+</p>
+
+<h2><span class="num">10</span>Design system and UI</h2>
+
+<p>
+  The UI is built on Bootstrap 5 for layout and utilities, with a STAK token layer layered on top.
+  The accent is orange (<code>#e85416</code>), reserved by convention for primary and selected
+  states; semantic status colours are used for everything else.
+</p>
+
+<h3>10.1 Tokens</h3>
+
+<p>
+  <code>resources/scss/_tokens.scss</code> is the single source of truth. It emits custom properties
+  for the accent ramp (50–900), semantic colour pairs (<code>success</code>, <code>warning</code>,
+  <code>danger</code>, <code>info</code>, each with a <code>-soft</code> partner for badge and pill
+  surfaces), the radius scale, shadow scale and motion tokens (durations and easing). Dark values are
+  overridden under <strong>both</strong> <code>[data-bs-theme='dark']</code> (the app shell) and
+  <code>[data-theme='dark']</code> (the marketing landing page), so the two themes cannot drift apart.
+</p>
+
+<div class="note">
+  <p><strong>Surface hierarchy, verified in the browser.</strong> Three deliberate levels: page
+  background (<code>--bs-body-bg</code>, <code>#f7f9fb</code> light / <code>#0f1411</code> dark) →
+  elevated surface (<code>--bs-secondary-bg</code>, <code>#ffffff</code> / <code>#202221</code>,
+  the same value <code>.card</code> uses) → sunken control (<code>--bs-tertiary-bg</code>). A
+  root-level alias for <code>--bs-card-bg</code> was added because Bootstrap scopes that variable to
+  <code>.card</code>, while <code>.form-control</code> reads it as its own background — outside a
+  card every input was painting transparent.</p>
+</div>
+
+<h3>10.2 Component library</h3>
+
+<table class="compact">
+  <caption>43 shared component files, in two families</caption>
+  <thead><tr><th>Family</th><th class="num">Files</th><th>Components</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>x-ui.*</code>, in <code>components/ui/</code><br>— the design system proper</td>
+      <td class="num">13</td>
+      <td><code>button</code>, <code>card</code>, <code>table</code>, <code>stat-card</code>,
+          <code>page-header</code>, <code>breadcrumbs</code>, <code>field</code>,
+          <code>submit-button</code>, <code>modal</code>, <code>delete-confirm</code>,
+          <code>combobox</code>, <code>pill-select</code>, <code>currency-input</code>,
+          <code>date-picker</code></td>
+    </tr>
+    <tr>
+      <td>Layout, domain and legacy-Breeze components, in <code>components/</code></td>
+      <td class="num">30</td>
+      <td><code>x-modal</code>, <code>x-toast</code>, <code>x-skeleton</code>,
+          <code>x-empty-state</code>, <code>x-status-badge</code>, <code>x-stat-tile</code>,
+          <code>x-table-actions</code>, <code>x-stax-insight</code>, <code>x-command-palette</code>,
+          <code>x-notifications</code>, <code>x-copy-field</code>, <code>x-calendar-week</code>,
+          <code>x-input-error</code>, <code>x-input-label</code>, <code>x-text-input</code>,
+          <code>x-dropdown</code>, <code>x-dropdown-link</code>, <code>x-stak-logo</code>,
+          <code>x-application-logo</code>, <code>x-nav-link</code>, plus Breeze buttons, the
+          marketing page components and the auth-status helpers</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>10.2.1 Remaining inline styling</h3>
+
+<p>
+  Ninety-two inline <code>style=</code> attributes survive across the views — down from a much
+  larger number, but not to zero. Only three inline <code>&lt;style&gt;</code> <em>blocks</em>
+  remain, and all three are deliberate: <code>invoices/pdf.blade.php</code> (a print document, fixed
+  light by design), <code>vendor/mail/html/layout.blade.php</code> (mail clients cannot load
+  external stylesheets) and <code>welcome.blade.php</code> (the marketing landing page).
+</p>
+
+<p>
+  The invoice creator carries 20 of the 92, and they are the clearest remaining token leaks: nine
+  occurrences of a hardcoded <code>font-size:11px</code> that should be a type-scale step, a dashed
+  border in a literal <code>#e4e4e7</code>, and status markers in literal
+  <code>#f59e0b</code>/<code>#ef4444</code> rather than the semantic tokens. Several others are
+  legitimate — a number of them exist to set per-record accent hues as custom properties on an
+  avatar, which is data rather than styling.
+</p>
+
+<h3>10.3 Form controls</h3>
+
+<p>
+  Four custom controls replace native browser widgets specifically so that every field in the app has
+  the same weight and height. Each forwards its attributes to its root element, and each keeps the
+  original field <code>name</code>, so no controller or validation rule had to change when they were
+  introduced.
+</p>
+
+<table class="compact">
+  <thead><tr><th>Control</th><th>Replaces</th><th>Mechanism</th></tr></thead>
+  <tbody>
+    <tr><td><code>combobox</code></td><td><code>&lt;select&gt;</code></td><td>Searchable list with identity-hue avatars, full keyboard navigation, hidden input carrying the real value</td></tr>
+    <tr><td><code>pill-select</code></td><td><code>&lt;select&gt;</code></td><td>Segmented control; equal-width columns so it can never wrap; semantic tone per option, orange deliberately excluded</td></tr>
+    <tr><td><code>currency-input</code></td><td>plain number input</td><td>Inset symbol, live thousand separators, separate hidden field carrying the raw value</td></tr>
+    <tr><td><code>date-picker</code></td><td><code>&lt;input type="date"&gt;</code></td><td>Flatpickr with an <code>altInput</code>, so the submitted value stays <code>Y-m-d</code></td></tr>
+  </tbody>
+</table>
+
+<p>
+  The modal shell is a single implementation shared by all 20-plus call sites, including the delete
+  confirmation dialog. Its visibility is owned by one mechanism only — <code>x-cloak</code> hides it
+  before Alpine boots, <code>x-show</code> owns <code>display</code> afterwards, and the overlay
+  closes on <code>@click.self</code> rather than <code>@click.outside</code>, because an outside
+  handler is bound on <code>document</code> and matches the very click that opens the dialog.
+  Entry and exit are CSS animations with no fill-mode, so a throttled or non-compositing renderer
+  still paints the panel.
+</p>
+
+<div class="pagebreak"></div>
+<h2><span class="num">11</span>Front-end payload and build analysis</h2>
+
+<p>
+  This is the weakest area of the project, and it is measurable. Measurements below are the actual
+  bytes on disk in <code>public/build/assets</code> and the actual <code>&lt;link&gt;</code> tags in
+  the rendered HTML.
+</p>
+
+<h3>11.1 The application stylesheet is compiled and linked twice</h3>
+
+<pre><code>$ curl -s http://127.0.0.1:8000/login | grep 'rel="stylesheet"'
+  /build/assets/app-DL94nAGw.css     319 KB   ← resources/scss/app.scss  (Vite entry)
+  /build/assets/icons-CS1kLzXE.css   249 KB   ← resources/scss/icons.scss
+  /build/assets/app-1xJHNo6J.css     338 KB   ← resources/scss/app.scss  AGAIN, via app.js</code></pre>
+
+<p>
+  <code>resources/js/app.js</code> contains <code>import '../scss/app.scss'</code>, and
+  <code>resources/scss/app.scss</code> is <em>also</em> declared as its own entry in
+  <code>vite.config.js</code>. Vite resolves both, emitting two independent copies of the same
+  ~330&nbsp;KB stylesheet. The layouts request
+  <code>@vite(['resources/scss/app.scss', 'resources/scss/icons.scss', 'resources/js/app.js'])</code>,
+  which links all three. <strong>Roughly 338&nbsp;KB (≈51&nbsp;KB gzipped) is downloaded, parsed and
+  discarded on every page load.</strong> The fix is one line: drop either the <code>import</code> from
+  <code>app.js</code> or the entry from <code>vite.config.js</code>.
+</p>
+
+<h3>11.2 Two unused icon libraries are bundled</h3>
+
+<p>
+  <code>resources/scss/icons.scss</code> imports three icon libraries. The Blade templates use
+  exactly one of them:
+</p>
+
+<table class="compact">
+  <thead><tr><th>Library</th><th class="num">Distinct classes used in <code>resources/views</code></th><th class="num">Total class references</th><th>Imported by <code>icons.scss</code></th></tr></thead>
+  <tbody>
+    <tr><td>Icofont</td><td class="num">58</td><td class="num">183</td><td>Yes — the only one in use</td></tr>
+    <tr><td>FontAwesome</td><td class="num">0</td><td class="num">0</td><td>Yes — <span class="tag high">unused</span></td></tr>
+    <tr><td>Line Awesome</td><td class="num">0</td><td class="num">0</td><td>Yes — <span class="tag high">unused</span></td></tr>
+    <tr><td>Iconoir</td><td class="num">0</td><td class="num">0</td><td>No</td></tr>
+  </tbody>
+</table>
+
+<table class="compact">
+  <caption>Font payload shipped to the browser</caption>
+  <thead><tr><th>Group</th><th class="num">Files</th><th class="num">Size</th><th>Used?</th></tr></thead>
+  <tbody>
+    <tr><td>Icofont</td><td class="num">2</td><td class="num">1,130 KB</td><td>Yes</td></tr>
+    <tr><td>FontAwesome</td><td class="num">8</td><td class="num">987 KB</td><td>No</td></tr>
+    <tr><td>Line Awesome</td><td class="num">15</td><td class="num">3,093 KB</td><td>No</td></tr>
+    <tr><td><strong>Total</strong></td><td class="num">25</td><td class="num">5.1 MB</td><td><strong>3.9 MB of it unreachable</strong></td></tr>
+  </tbody>
+</table>
+
+<p>
+  The two dead libraries also account for <strong>14,585 of the 28,911 lines of bundled icon CSS</strong>.
+  This is also the root cause of the recurring browser warning
+  <em>“Slow network is detected … Fallback font will be used while loading: icofont-…woff2”</em>:
+  the one font the app <em>does</em> need is a single 525&nbsp;KB file carrying all 58 glyphs the UI
+  uses plus hundreds it never will.
+</p>
+
+<h3>11.3 Tailwind CSS is configured but completely dead</h3>
+
+<table class="compact">
+  <thead><tr><th>Artifact</th><th>State</th></tr></thead>
+  <tbody>
+    <tr><td><code>postcss.config.js</code></td><td>Registers the <code>tailwindcss</code> plugin — it runs on every build</td></tr>
+    <tr><td><code>tailwind.config.js</code></td><td>Present</td></tr>
+    <tr><td><code>package.json</code></td><td><code>tailwindcss</code> and <code>@tailwindcss/forms</code> installed</td></tr>
+    <tr><td><code>resources/css/app.css</code></td><td>Contains the <code>@tailwind</code> directives — but is <strong>not a Vite entry</strong> and is referenced by nothing</td></tr>
+    <tr><td>Utilities emitted into <code>app.css</code></td><td>None. No template contains <code>@apply</code> or a Tailwind directive.</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Tailwind therefore costs build time and three dependencies and produces no output. The markup is
+  Bootstrap utility classes throughout. Either wire it up properly (promote
+  <code>resources/css/app.css</code> to an entry, decide which utility system owns spacing) or remove
+  Tailwind, <code>@tailwindcss/forms</code>, the config and the PostCSS plugin — but leaving it in
+  this half-state invites a future contributor to reach for utilities that will never be emitted.
+</p>
+
+<h3>11.4 Orphan and third-party assets</h3>
+
+<table class="compact">
+  <thead><tr><th>Item</th><th>Finding</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>resources/js/components/AccentBackground.jsx</code></td>
+      <td>A React component. React is not a dependency, the file is imported by nothing, and no build step would compile JSX. Dead file.</td>
+    </tr>
+    <tr>
+      <td><code>https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro…</code></td>
+      <td>A render-blocking external stylesheet on every page. Adds a third-party origin to the critical path and a privacy consideration; the app already ships self-hosted fonts.</td>
+    </tr>
+    <tr>
+      <td><code>resources/js/bootstrap.js</code> / <code>axios</code></td>
+      <td>Axios is configured but the UI uses <code>fetch</code> for the message endpoints.</td>
+    </tr>
+    <tr>
+      <td><code>routes/api.php</code></td>
+      <td>Untouched Laravel default.</td>
+    </tr>
+    <tr>
+      <td><code>resources/scss/plugins/*</code></td>
+      <td>Twelve of the fifteen partials inherited from the RizzAdmin template are unimported (Maps, Charts, PrismJS, Tree, UI-slider, React-select, Sweet Alert, Dropzone, …). Only <code>_icofont</code>, <code>_fontawesome</code> and <code>_line-awesome</code> are pulled in, by <code>icons.scss</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><span class="num">12</span>Security and multi-tenancy</h2>
+
+<p>
+  Tenant isolation is enforced at three layers, and — unusually — all three are covered by tests
+  that assert the <em>negative</em> case.
+</p>
+
+<table class="compact">
+  <thead><tr><th>Layer</th><th>Mechanism</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Query scope</td>
+      <td>A global <code>owner</code> scope added by the <code>BelongsToUser</code> trait filters every query on <code>{table}.user_id = auth()->id()</code>; the same trait stamps <code>user_id</code> on create</td>
+      <td><code>app/Models/Concerns/BelongsToUser.php</code></td>
+    </tr>
+    <tr>
+      <td>Schema</td>
+      <td><code>add_user_id_to_domain_tables</code> then <code>harden_ownership_constraints</code> — the second migration exists specifically to close gaps the first left</td>
+      <td><code>database/migrations/2026_09_16_*</code></td>
+    </tr>
+    <tr>
+      <td>Request</td>
+      <td><code>ConversationPolicy</code> for messages; <code>abort_unless($invoice-&gt;client_id === $this-&gt;client()-&gt;id, 403)</code> for portal invoices; <code>Gate::forUser($client)</code> for portal conversations</td>
+      <td>Controllers and policies</td>
+    </tr>
+    <tr>
+      <td>Auth boundary</td>
+      <td>Distinct <code>web</code> (users) and <code>client</code> (clients) session guards</td>
+      <td><code>config/auth.php</code></td>
+    </tr>
+    <tr>
+      <td>Webhooks</td>
+      <td>Stripe signature verified against the signing secret; the endpoint is deliberately outside auth and CSRF</td>
+      <td><code>routes/portal.php</code>, <code>StripeWebhookController</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  The isolation claims are not aspirational: <code>TenantIsolationTest</code>,
+  <code>OwnershipContractTest</code> and the legacy-URL cases in <code>RouteKeyTest</code> assert that
+  one studio cannot reach another’s records, including <em>through the old numeric-id URLs</em>, which
+  is the failure mode most such refactors introduce.
+</p>
+
+<div class="pagebreak"></div>
+<h2><span class="num">13</span>Test suite and quality gates</h2>
+
+<table class="kv">
+  <tbody>
+    <tr><td>Test files</td><td>35 (32 feature, 3 unit)</td></tr>
+    <tr><td>Tests</td><td>260 — <strong>259 passing, 1 skipped, 0 failing</strong></td></tr>
+    <tr><td>Assertions</td><td>846</td></tr>
+    <tr><td>Runtime</td><td>≈26 s</td></tr>
+    <tr><td>Database</td><td>MySQL (per <code>phpunit.xml</code>), not SQLite — so engine-specific behaviour is covered</td></tr>
+    <tr><td>Command</td><td><code>php artisan test</code></td></tr>
+  </tbody>
+</table>
+
+<table class="compact">
+  <caption>Coverage by area — the largest test files</caption>
+  <thead><tr><th>Area</th><th>Files</th><th class="num">Tests</th></tr></thead>
+  <tbody>
+    <tr><td>Client portal (access, isolation, flows)</td><td><code>PortalAccessTest</code>, <code>PortalTest</code></td><td class="num">31</td></tr>
+    <tr><td>Models (invoice arithmetic, user relations)</td><td><code>InvoiceModelTest</code>, <code>UserModelTest</code></td><td class="num">32</td></tr>
+    <tr><td>Routing, slugs, UUIDs, legacy redirects</td><td><code>RouteKeyTest</code></td><td class="num">15</td></tr>
+    <tr><td>Messaging (threads, broadcast, notifications)</td><td><code>MessagingTest</code>, <code>MessagingBroadcastTest</code>, <code>NotificationsTest</code></td><td class="num">27</td></tr>
+    <tr><td>Invoicing (status, items &amp; tax, PDF, reminders)</td><td>4 files</td><td class="num">28</td></tr>
+    <tr><td>CRUD (clients, projects, tasks, payments)</td><td>4 files</td><td class="num">37</td></tr>
+    <tr><td>Email</td><td><code>TransactionalEmailTest</code></td><td class="num">10</td></tr>
+    <tr><td>Multi-tenancy contract</td><td><code>TenantIsolationTest</code>, <code>OwnershipContractTest</code></td><td class="num">8</td></tr>
+    <tr><td>Auth (Breeze flows)</td><td>6 files</td><td class="num">18</td></tr>
+    <tr><td>Calendar, dashboard, undo-delete, command palette, profile, insights, exports</td><td>8 files</td><td class="num">41</td></tr>
+  </tbody>
+</table>
+
+<h3>13.1 Quality gates</h3>
+
+<table class="compact">
+  <thead><tr><th>Gate</th><th>Command</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Tests</td><td><code>php artisan test</code></td><td><span class="tag ok">Green</span> — 259 pass, 1 skipped</td></tr>
+    <tr><td>Asset build</td><td><code>npm run build</code></td><td><span class="tag ok">Green</span> — ~15 s</td></tr>
+    <tr><td>Code style</td><td><code>vendor/bin/pint --test</code></td><td><span class="tag med">3 files fail</span></td></tr>
+  </tbody>
+</table>
+
+<p>
+  The Pint failures are in <code>app/Http/Controllers/MessageController.php</code>,
+  <code>app/Http/Controllers/Portal/MessageController.php</code> and a stray root-level
+  <code>test_view.php</code> — import ordering and operator spacing. None are behavioural.
+  Note that <code>test_view.php</code> sits in the project root rather than in
+  <code>tests/</code>, where it is neither run nor linted as part of the suite.
+</p>
+
+<h2><span class="num">14</span>Recent delivery and current project state</h2>
+
+<div class="warn">
+  <p><strong>144 files are modified or untracked, on <code>main</code>, uncommitted.</strong> The last
+  commit is <span class="mono">7a2710f</span>. There is no feature branch, no pull request and no
+  checkpoint. A mistaken <code>git checkout</code>, <code>git reset</code> or IDE revert would
+  discard the entire body of work below. This is the single largest delivery risk in the project and
+  it is independent of code quality.</p>
+</div>
+
+<table class="compact">
+  <caption>Work present in the working tree but absent from git history</caption>
+  <thead><tr><th>Stream</th><th>Representative artifacts</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Real-time messaging</td>
+      <td><code>Conversation</code>, <code>ConversationParticipant</code>, <code>Message</code>,
+          <code>MessageController</code>, <code>Portal\MessageController</code>,
+          <code>ConversationStarter</code>, <code>MessageBroadcaster</code>, <code>MessageNotifier</code>,
+          <code>MessageSent</code>/<code>MessageReceived</code>, <code>ConversationPolicy</code>,
+          <code>routes/channels.php</code>, <code>resources/js/echo.js</code>,
+          <code>conversation-thread.js</code>, 4 migrations</td>
+    </tr>
+    <tr>
+      <td>Client portal &amp; payments</td>
+      <td>All of <code>app/Http/Controllers/Portal/</code>, <code>PortalTest</code>,
+          <code>PortalAccessTest</code>, <code>StripeGateway</code>,
+          <code>StripePaymentRecorder</code>, <code>client</code> guard in <code>config/auth.php</code>,
+          client auth columns migration</td>
+    </tr>
+    <tr>
+      <td>Transactional email</td>
+      <td><code>app/Mail/*</code> (5), <code>SendOverdueInvoiceReminders</code>,
+          <code>routes/console.php</code> schedule, <code>last_reminded_at</code> migration,
+          vendor mail theme, <code>TransactionalEmailTest</code>, <code>InvoiceReminderTest</code></td>
+    </tr>
+    <tr>
+      <td>URL / route-key overhaul</td>
+      <td><code>HasSlug</code>, <code>HasUuid</code>, <code>routes/legacy.php</code>,
+          <code>routes/portal.php</code>, 3 slug/UUID migrations, <code>RouteKeyTest</code></td>
+    </tr>    <tr><td>Design system &amp; UX pass</td>
+      <td><code>resources/views/components/ui/</code> (13 components), rewritten
+          <code>_modals.scss</code>, <code>_field-controls.scss</code>, <code>_creator.scss</code>,
+          <code>_root.scss</code>, token additions, <code>app.js</code> rewrite,
+          <code>resources/js/components/*</code> (5 factories), <code>toasts.js</code>,
+          <code>_datepicker.scss</code></td>
+    </tr>
+    <tr>
+      <td>Notifications &amp; insights</td>
+      <td><code>StaxNotification</code>, <code>StaxNotifications</code>, <code>StaxTips</code>,
+          <code>StaxInsightController</code>, <code>stax-notifications</code> migration</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>14.1 Verified environment state</h3>
+
+<table class="kv">
+  <tbody>
+    <tr><td>HTTP server</td><td><code>php artisan serve</code> on <code>127.0.0.1:8000</code> — running, responds 200 on <code>/login</code></td></tr>
+    <tr><td>MySQL</td><td>Laragon MySQL 8.4.3 on <code>3306</code> — running. It was found <em>down</em> at the start of this audit, which makes every request return 500 with <code>SQLSTATE[HY000] [2002] … refused</code>.</td></tr>
+    <tr><td>Reverb</td><td>Running on <code>127.0.0.1:8080</code>. Also found down initially; its absence fills the browser console with WebSocket refusals.</td></tr>
+    <tr><td>Assets</td><td>Built-assets mode — <code>public/hot</code> absent, so <code>public/build</code> is authoritative</td></tr>
+    <tr><td>Login for local testing</td><td><code>reda@stak.test</code> / <code>password</code> (demo credentials reset during this audit)</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Browser-verified during the audit: modal open/close/Escape/backdrop-click/outside-click and
+  scroll-lock; combobox keyboard navigation; Flatpickr rendering above the modal
+  (<code>z-index 99999</code> against the modal’s <code>1055</code>); and both themes checked by
+  computed contrast ratio — form label 5.55, input text 12.14, modal title 14.25, selected status
+  pill 8.49, unselected pill 11.22. All exceed WCAG AA for their size.
+</p>
+
+<div class="pagebreak"></div>
+<h2><span class="num">15</span>Technical debt register</h2>
+
+<p class="legend">
+  <span class="tag high">High</span> affects users or delivery now ·
+  <span class="tag med">Medium</span> costs time or payload on every build/deploy ·
+  <span class="tag low">Low</span> cosmetic or housekeeping
+</p>
+
+<table>
+  <caption>Prioritised register</caption>
+  <thead><tr><th style="width:60px">ID</th><th style="width:74px">Severity</th><th>Finding</th><th>Impact</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>D1</td><td><span class="tag high">High</span></td>
+      <td>All recent work is uncommitted (144 files)</td>
+      <td>No recovery point; a single bad git command loses the messaging subsystem, portal, email, routing and design-system passes</td>
+      <td>Commit in coherent slices on a branch before anything else</td>
+    </tr>
+    <tr>
+      <td>D2</td><td><span class="tag high">High</span></td>
+      <td><code>app.scss</code> compiled and linked twice</td>
+      <td>≈338 KB (≈51 KB gzipped) downloaded, parsed and discarded on every page</td>
+      <td>Remove either the <code>import</code> in <code>app.js</code> or the Vite entry</td>
+    </tr>
+    <tr>
+      <td>D3</td><td><span class="tag high">High</span></td>
+      <td>FontAwesome and Line Awesome bundled; only Icofont used</td>
+      <td>≈3.9 MB of fonts and 14,585 lines of dead CSS shipped; triggers the slow-font fallback warning</td>
+      <td>Delete the two imports from <code>icons.scss</code>, delete the font files, keep the template partials unimported</td>
+    </tr>
+    <tr>
+      <td>D4</td><td><span class="tag med">Medium</span></td>
+      <td>Tailwind configured, installed and compiled but emitting nothing</td>
+      <td>Wasted build time and three dependencies; misleading signal to new contributors</td>
+      <td>Wire <code>resources/css/app.css</code> in as an entry, or remove Tailwind entirely</td>
+    </tr>
+    <tr>
+      <td>D5</td><td><span class="tag med">Medium</span></td>
+      <td>Render-blocking external Google Fonts stylesheet</td>
+      <td>Third-party origin on the critical path; privacy consideration</td>
+      <td>Self-host the font, or drop it in favour of the already self-hosted family</td>
+    </tr>
+    <tr>
+      <td>D6</td><td><span class="tag med">Medium</span></td>
+      <td>Icofont ships as one 525 KB woff2 for 58 used glyphs</td>
+      <td>Icon fallback warning; icons flash on first paint</td>
+      <td>Subset the font to the 58 glyphs actually referenced</td>
+    </tr>
+    <tr>
+      <td>D7</td><td><span class="tag med">Medium</span></td>
+      <td>Orphan React file <code>AccentBackground.jsx</code></td>
+      <td>Dead code; implies a build step that does not exist</td>
+      <td>Delete</td>
+    </tr>
+    <tr>
+      <td>D8</td><td><span class="tag med">Medium</span></td>
+      <td>Three operational processes must be running (Reverb, queue worker, scheduler) and none are supervised or surfaced</td>
+      <td>Real-time, queued email and reminders fail silently; no UI degrades gracefully</td>
+      <td>Add a documented dev startup script and a visible “real-time offline” state</td>
+    </tr>
+    <tr>
+      <td>D9</td><td><span class="tag med">Medium</span></td>
+      <td>Invoice numbers are sequential and double as public references</td>
+      <td>Not exploitable today (authorized per client), but leaks existence/count and is unsafe to share or log</td>
+      <td>Decide explicitly: add an unguessable segment, or document the accepted trade-off</td>
+    </tr>
+    <tr>
+      <td>D10</td><td><span class="tag low">Low</span></td>
+      <td>Pint fails on 3 files; one is a root-level <code>test_view.php</code></td>
+      <td>Style gate is not green, so it cannot yet be wired to CI as a blocker</td>
+      <td>Run Pint, and move or delete <code>test_view.php</code></td>
+    </tr>
+    <tr>
+      <td>D11</td><td><span class="tag low">Low</span></td>
+      <td>15 template-inherited SCSS plugin partials unused on disk</td>
+      <td>Repository noise; makes the real styling surface harder to find</td>
+      <td>Prune the unused partials</td>
+    </tr>
+    <tr>
+      <td>D12</td><td><span class="tag low">Low</span></td>
+      <td>Axios configured but unused; <code>routes/api.php</code> is the Laravel default</td>
+      <td>Minor dead surface</td>
+      <td>Remove or document as reserved</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2><span class="num">16</span>Recommended roadmap</h2>
+
+<h3>Immediately — protect the work and cut the payload</h3>
+<ol>
+  <li><strong>Commit.</strong> The 144 files should be committed in logical slices — messaging, portal,
+      email, routing, design system — on a branch, before any further change. Everything else on this
+      list can be regenerated from source; this cannot.</li>
+  <li><strong>De-duplicate the stylesheet</strong> (one line) and <strong>drop the two unused icon
+      libraries</strong> (two lines). Together these remove roughly 4.2 MB from a cold load and
+      around 51 KB of gzipped CSS from every single request.</li>
+</ol>
+
+<h3>Short term — finish the consolidation</h3>
+<ol start="3">
+  <li>Subset the Icofont font to the 58 glyphs in use; this also removes the fallback-font warning.</li>
+  <li>Resolve Tailwind one way or the other, and delete the orphan React file.</li>
+  <li>Self-host or remove the Google Fonts stylesheet.</li>
+  <li>Get Pint green and wire <code>pint --test</code> plus <code>php artisan test</code> and
+      <code>npm run build</code> into CI as blocking checks. A workflow file already exists from the
+      last commit, so this is an extension rather than a new build-out.</li>
+</ol>
+
+<h3>Medium term — operational resilience</h3>
+<ol start="7">
+  <li>Add a single documented startup path for Reverb, the queue worker and the scheduler, and surface
+      a degraded real-time state in the UI rather than only in the console.</li>
+  <li>Decide the invoice-URL question and record the decision.</li>
+  <li>Prune the inherited template SCSS and the unused plugin partials so the styling surface reflects
+      the design system rather than the template it was derived from.</li>
+</ol>
+
+<h2><span class="num">17</span>Conclusion</h2>
+
+<p>
+  STAK is a well-structured application with an unusually honest test suite for a project of this
+  size. Its domain modelling is sound, its multi-tenancy is enforced at three independent layers and
+  tested from the outside in, and the URL overhaul was completed with the compatibility handling that
+  kind of change normally ships without. The real-time messaging and the dual-guard portal are the
+  most ambitious parts of the system, and both are implemented in the straightforward way — private
+  channels authorized server-side, one shared thread model, and a payment path whose idempotency is
+  guaranteed by a database constraint rather than by application logic.
+</p>
+
+<p>
+  The problems are concentrated where they are cheapest to fix and most expensive to ignore: a large
+  body of work with no commit behind it, and a front-end bundle carrying roughly four times more than
+  it needs. The first is a delivery risk that a single command resolves; the second is a payload
+  problem that three deletions largely resolve. Neither reflects a design flaw in the product.
+</p>
+
+<p>
+  The one structural item worth a deliberate decision rather than a fix is the invoice URL: sequential
+  numbers that double as customer-facing document references. The current authorization makes it safe
+  today, which is precisely why it is worth deciding now, while changing it is still cheap.
+</p>
+
+<footer class="foot">
+  <span>STAK — Full Project Report · 23 September 2026</span>
+  <span>Compiled from source, live schema, built assets and test run · 260 tests, 0 failures</span>
+</footer>
+
+</body>
+</html>

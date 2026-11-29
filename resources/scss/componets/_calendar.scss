@@ -21,7 +21,7 @@
     border-bottom: 1px solid var(--#{$prefix}border-color);
 
     .cal-dow {
-        font-size: 11px;
+        font-size: var(--stak-ui-text-xs);
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: .05em;
@@ -54,7 +54,7 @@
     background-color: transparent;
     border: 0;
     color: var(--#{$prefix}body-color);
-    transition: background-color .15s ease-in-out;
+    transition: background-color var(--stak-dur-quick) var(--stak-ease-out);
 
     &:hover {
         background-color: var(--#{$prefix}tertiary-bg);
@@ -80,7 +80,7 @@
             justify-content: center;
             width: 22px;
             height: 22px;
-            border-radius: 50%;
+            border-radius: var(--stak-radius-chip);
             background-color: $primary;
             color: $white;
             font-weight: 600;
@@ -89,7 +89,7 @@
 }
 
 .cal-daynum {
-    font-size: 12px;
+    font-size: var(--stak-ui-text-xs);
     font-weight: 500;
     line-height: 22px;
 }
@@ -106,7 +106,7 @@
 .cal-dot {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
+    border-radius: var(--stak-radius-chip);
     background-color: var(--cal-task);
     flex-shrink: 0;
 }
@@ -117,7 +117,7 @@
 }
 
 .cal-more {
-    font-size: 9px;
+    font-size: var(--stak-ui-text-xs);
     color: var(--#{$prefix}secondary-color);
     line-height: 1;
 }
@@ -187,7 +187,7 @@
     color: var(--#{$prefix}body-color);
     background-color: color-mix(in srgb, var(--chip-color) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--chip-color) 35%, transparent);
-    transition: background-color .15s ease-in-out, border-color .15s ease-in-out, transform .15s ease-out;
+    transition: background-color var(--stak-dur-quick) var(--stak-ease-out), border-color var(--stak-dur-quick) var(--stak-ease-out), transform var(--stak-dur-quick) var(--stak-ease-out);
     min-width: 0;
 
     &:hover {
@@ -205,7 +205,7 @@
         border-radius: calc(var(--#{$prefix}border-radius) - 2px);
         background-color: color-mix(in srgb, var(--chip-color) 18%, transparent);
         color: var(--chip-color);
-        font-size: 13px;
+        font-size: var(--stak-ui-text-sm);
         flex-shrink: 0;
 
         i { line-height: 1; }
@@ -219,7 +219,7 @@
     }
 
     .cal-chip-flag {
-        font-size: 9px;
+        font-size: var(--stak-ui-text-xs);
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .04em;
@@ -241,7 +241,7 @@
     border: 1px dashed var(--#{$prefix}border-color) !important;
     border-radius: calc(var(--#{$prefix}border-radius) - 2px);
     opacity: .6;
-    transition: opacity .15s ease-in-out;
+    transition: opacity var(--stak-dur-quick) var(--stak-ease-out);
 
     &:hover { opacity: 1; }
 }
@@ -267,11 +267,11 @@
     .cal-chip-icon {
         width: 22px;
         height: 22px;
-        font-size: 11px;
+        font-size: var(--stak-ui-text-xs);
     }
 
-    .cal-chip-text .fw-medium { font-size: 12px; }
-    .cal-chip-sub { font-size: 10px; color: var(--#{$prefix}secondary-color); }
+    .cal-chip-text .fw-medium { font-size: var(--stak-ui-text-xs); }
+    .cal-chip-sub { font-size: var(--stak-ui-text-xs); color: var(--#{$prefix}secondary-color); }
 }
 
 .cal-more-link {

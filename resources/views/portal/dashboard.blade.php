@@ -38,7 +38,7 @@
         <div class="col-6 col-lg-3">
             <div class="card h-100">
                 <div class="card-body text-center">
-                    <i class="icofont-coin fs-24 text-warning d-block mb-2"></i>
+                    <i class="icofont-coins fs-24 text-warning d-block mb-2"></i>
                     <h4 class="mb-0 fw-semibold">{{ $currency }} {{ number_format($outstandingTotal, 2) }}</h4>
                     <p class="text-muted small mb-0">Outstanding</p>
                 </div>

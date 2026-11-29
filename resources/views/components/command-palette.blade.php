@@ -91,7 +91,7 @@
                     </div>
                 </div>
                 <div class="modal-footer py-2 border-0 justify-content-center">
-                    <span class="text-muted small">Type to search · <kbd class="bg-light px-1 rounded">Esc</kbd> close</span>
+                    <span class="text-muted small">Type to search · <kbd class="stak-kbd">Esc</kbd> close</span>
                 </div>
             </div>
         </div>

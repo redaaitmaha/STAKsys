@@ -5,6 +5,7 @@
     'href' => null,
     'icon' => null,
     'loading' => false,
+    'disabled' => false,
 ])
 
 @php
@@ -25,7 +26,7 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->class([$classes, 'disabled' => $loading]) }} @if ($loading) aria-disabled="true" @endif>
+    <a href="{{ $href }}" {{ $attributes->class([$classes, 'disabled' => $loading || $disabled]) }} @if ($loading || $disabled) aria-disabled="true" @endif>
         @if ($loading)
             <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
         @elseif ($icon)
@@ -34,7 +35,7 @@
         {{ $slot }}
     </a>
 @else
-    <button type="{{ $type }}" {{ $attributes->class([$classes]) }} @if ($loading) disabled @endif>
+    <button type="{{ $type }}" {{ $attributes->class([$classes]) }} @if ($loading || $disabled) disabled @endif>
         @if ($loading)
             <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
         @elseif ($icon)

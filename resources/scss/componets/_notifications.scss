@@ -9,7 +9,7 @@
         min-width: 18px;
         height: 18px;
         padding: 0 5px;
-        font-size: 10px;
+        font-size: var(--stak-ui-text-xs);
         font-weight: 600;
         line-height: 18px;
         color: $white;
@@ -48,7 +48,7 @@
         color: var(--#{$prefix}body-color);
         text-decoration: none;
         position: relative;
-        transition: background-color .15s ease-in-out;
+        transition: background-color var(--stak-dur-quick) var(--stak-ease-out);
 
         &:hover {
             background-color: var(--#{$prefix}tertiary-bg);
@@ -65,7 +65,7 @@
             width: 6px;
             height: 6px;
             margin-top: -3px;
-            border-radius: 50%;
+            border-radius: var(--stak-radius-chip);
             background-color: $primary;
         }
 
@@ -76,21 +76,21 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 15px;
+            font-size: var(--stak-ui-text-md);
 
             i { line-height: 1; }
         }
 
         .notif-label {
             display: block;
-            font-size: 11px;
+            font-size: var(--stak-ui-text-xs);
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: .04em;
         }
 
         .notif-text {
-            font-size: 12px;
+            font-size: var(--stak-ui-text-xs);
             line-height: 1.5;
             color: var(--#{$prefix}body-color);
             word-break: break-word;
@@ -110,7 +110,7 @@
 
         [data-notif-mark-read] {
             color: $primary;
-            font-size: 12px;
+            font-size: var(--stak-ui-text-xs);
             font-weight: 500;
 
             &:disabled {

@@ -7,7 +7,7 @@
   width: 340px;
   height: 710px;
   background-color: $card-bg;
-  border-radius: 8px;
+  border-radius: var(--stak-radius-tile);
   margin-bottom: 20px;
   overflow: hidden;
   .chat-body-left{
@@ -19,7 +19,7 @@
   width: auto;
   background-color: var(--#{$prefix}body-bg);
   display: block;
-  border-radius: 8px;
+  border-radius: var(--stak-radius-tile);
   position: relative;
   height: 710px;
   margin-left: 361px;
@@ -35,7 +35,7 @@
           p{
            background-color: $card-bg;
            box-shadow: $box-shadow-sm;
-           border-radius: 16px 16px 16px 0;
+           border-radius: var(--stak-radius-lg) var(--stak-radius-lg) var(--stak-radius-lg) 0;
            padding: 14px;
            margin-bottom: 4px;
            width: 75%;
@@ -52,20 +52,20 @@
             p{
               background-color: $primary;
               color: $white;
-              border-radius: 16px 16px 0 16px;
+              border-radius: var(--stak-radius-lg) var(--stak-radius-lg) 0 var(--stak-radius-lg);
               text-align: end;
             }
           }
         }
         .chat-time{
-          font-size: 10px;
+          font-size: var(--stak-ui-text-xs);
         }
       }      
     }
   }
   .chat-footer {
     background-color: $card-bg;
-    border-radius: 8px;
+    border-radius: var(--stak-radius-tile);
     padding: 16px;
     position: absolute;
     width: 100%;
@@ -74,7 +74,7 @@
     .chat-features{
       span,button{
         color: $gray-400;
-        font-size: 22px;
+        font-size: var(--stak-ui-text-xl);
         margin-left: 12px;
         &:hover{
           color: $primary;

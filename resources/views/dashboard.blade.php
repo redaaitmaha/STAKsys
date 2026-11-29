@@ -193,7 +193,7 @@
                                                 </td>
                                                 <td class="text-end fw-medium">{{ number_format($invoice->amount, 2) }}</td>
                                                 <td class="text-end">
-                                                    <a href="{{ route('payments.create', ['invoice' => $invoice]) }}" class="btn btn-sm btn-primary">
+                                                    <a href="{{ route('payments.index', ['invoice_id' => $invoice->id, 'new' => 1]) }}" class="btn btn-sm btn-primary">
                                                         <i class="icofont-money me-1" aria-hidden="true"></i>Record Payment
                                                     </a>
                                                 </td>

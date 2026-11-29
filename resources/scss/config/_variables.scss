@@ -3,8 +3,9 @@
 // Variables should follow the `$component-state-property-size` formula for
 // consistent naming. Ex: $nav-link-disabled-color and $modal-content-box-shadow-xs.
 
-// font family
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap');
+// font family — self-hosted in public/fonts/, loaded via <link> in the
+// layouts (preconnect + @import here added a third-party request to CSS
+// compilation and an extra network dependency).
 // Color system
 
 // Topbar
@@ -329,7 +330,12 @@ $cyans: (
 // fusv-enable
 
 // scss-docs-start theme-color-variables
-$primary:       #e85416;
+// Brand orange. The raw accent (#e85416) is 3.68:1 with white text — below
+// WCAG AA (4.5:1) — so every white-on-orange surface (.btn-primary, active
+// nav, the notification badge) failed. $primary drives all of them, so it
+// uses the AA-passing accent-700 step; the vivid 500 remains the marketing
+// accent via --stak-accent and decorative/tinted surfaces.
+$primary:       #a03710;
 $secondary:     $gray-600;
 $success:       $teal;
 $info:          $cyan;
@@ -498,7 +504,7 @@ $body-text-align:           null;
 $body-color:                $gray-900;
 $body-bg:                   #f7f9fb;
 
-$body-secondary-color:      #96a0b5;
+$body-secondary-color:      #667085; // was #96a0b5 = 2.49:1 on the light surface; 4.57:1 here
 $body-secondary-bg:         $white; // card-bg
 
 $body-tertiary-color:       rgba($body-color, .5);
@@ -524,7 +530,7 @@ $stretched-link-z-index:                  1;
 $icon-link-gap:               .375rem;
 $icon-link-underline-offset:  .25em;
 $icon-link-icon-size:         1em;
-$icon-link-icon-transition:   .2s ease-in-out transform;
+$icon-link-icon-transition:   transform $stak-dur-quick $stak-ease-out;
 $icon-link-icon-transform:    translate3d(.25em, 0, 0);
 // scss-docs-end icon-link-variables
 
@@ -604,12 +610,14 @@ $border-color-translucent:    rgba($black, .5);
 // scss-docs-end border-variables
 
 // scss-docs-start border-radius-variables
-$border-radius:               .400rem;
-$border-radius-sm:            .25rem;
-$border-radius-lg:            .5rem;
-$border-radius-xl:            1rem;
+// Aliased onto the STAK radius scale (_tokens.scss) so Bootstrap's own
+// components inherit the same five steps as the app's partials.
+$border-radius:               $stak-radius-sm;  // 6px — controls
+$border-radius-sm:            $stak-radius-xs;  // 4px
+$border-radius-lg:            $stak-radius-md;  // 8px — panels
+$border-radius-xl:            $stak-radius-lg;  // 16px
 $border-radius-xxl:           2rem;
-$border-radius-pill:          50rem;
+$border-radius-pill:          $stak-radius-chip;
 // scss-docs-end border-radius-variables
 // fusv-disable
 $border-radius-2xl:           $border-radius-xxl; // Deprecated in v5.3.0
@@ -639,11 +647,14 @@ $caret-vertical-align:        $caret-width * .85;
 $caret-spacing:               $caret-width * .85;
 // scss-docs-end caret-variables
 
-$transition-base:             all .2s ease-in-out;
-$transition-fade:             opacity .15s linear;
+// Bootstrap's generic base. `all` is deliberate here: `.fade`, `.collapsing`
+// and the offcanvas all funnel through it and animate different properties.
+// Only the timing is tokenised.
+$transition-base:             all $stak-dur-quick $stak-ease-out;
+$transition-fade:             opacity $stak-dur-quick linear;
 // scss-docs-start collapse-transition
-$transition-collapse:         height .35s ease;
-$transition-collapse-width:   width .35s ease;
+$transition-collapse:         height $stak-dur-ui $stak-ease-out;
+$transition-collapse-width:   width $stak-dur-ui $stak-ease-out;
 // scss-docs-end collapse-transition
 
 // stylelint-disable function-disallowed-list
@@ -690,11 +701,11 @@ $line-height-base:            1.5;
 $line-height-sm:              1.25;
 $line-height-lg:              2;
 
-$h1-font-size:                2rem;
-$h2-font-size:                1.75rem;
-$h3-font-size:                1.5rem;
-$h4-font-size:                1.25rem;
-$h5-font-size:                1rem;
+$h1-font-size: var(--stak-ui-text-2xl);
+$h2-font-size: var(--stak-ui-text-2xl);
+$h3-font-size: var(--stak-ui-text-xl);
+$h4-font-size: var(--stak-ui-text-lg);
+$h5-font-size: var(--stak-ui-text-md);
 $h6-font-size:                $font-size-base;
 // scss-docs-end font-variables
 
@@ -738,9 +749,9 @@ $display-line-height: $headings-line-height;
 $lead-font-size:              $font-size-base * 1.25;
 $lead-font-weight:            300;
 
-$small-font-size:             .875em;
+$small-font-size: var(--stak-ui-text-md);
 
-$sub-sup-font-size:           .75em;
+$sub-sup-font-size: var(--stak-ui-text-xs);
 
 // fusv-disable
 $text-muted:                  var(--#{$prefix}secondary-color); // Deprecated in 5.3.0
@@ -766,7 +777,7 @@ $hr-border-width:             var(--#{$prefix}border-width);
 $hr-opacity:                  .25;
 
 $legend-margin-bottom:        .5rem;
-$legend-font-size:            1.5rem;
+$legend-font-size: var(--stak-ui-text-xl);
 $legend-font-weight:          null;
 
 $dt-font-weight:              $font-weight-bold;
@@ -904,7 +915,7 @@ $btn-border-radius:           var(--#{$prefix}border-radius);
 $btn-border-radius-sm:        var(--#{$prefix}border-radius-sm);
 $btn-border-radius-lg:        var(--#{$prefix}border-radius-lg);
 
-$btn-transition:              color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+$btn-transition:              color $stak-dur-quick $stak-ease-out, background-color $stak-dur-quick $stak-ease-out, border-color $stak-dur-quick $stak-ease-out, box-shadow $stak-dur-quick $stak-ease-out;
 
 $btn-hover-bg-shade-amount:       5%;
 $btn-hover-bg-tint-amount:        5%;
@@ -984,7 +995,7 @@ $input-height:                          add($input-line-height * 1em, add($input
 $input-height-sm:                       add($input-line-height * 1em, add($input-padding-y-sm * 2, $input-height-border, false));
 $input-height-lg:                       add($input-line-height * 1em, add($input-padding-y-lg * 2, $input-height-border, false));
 
-$input-transition:                      border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+$input-transition:                      border-color $stak-dur-quick $stak-ease-out, box-shadow $stak-dur-quick $stak-ease-out;
 
 $form-color-width:                      3rem;
 // scss-docs-end form-input-variables
@@ -1002,8 +1013,8 @@ $form-check-input-active-filter:          brightness(90%);
 
 $form-check-input-bg:                     $input-bg;
 $form-check-input-border:                 var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
-$form-check-input-border-radius:          .25em;
-$form-check-radio-border-radius:          50%;
+$form-check-input-border-radius:          $stak-radius-xs;
+$form-check-radio-border-radius:          $stak-radius-chip;
 $form-check-input-focus-border:           $input-focus-border-color;
 $form-check-input-focus-box-shadow:       $focus-ring-box-shadow;
 
@@ -1031,7 +1042,7 @@ $form-switch-width:               2.5em;
 $form-switch-padding-start:       $form-switch-width + .5em;
 $form-switch-bg-image:            url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-color}'/></svg>");
 $form-switch-border-radius:       $form-switch-width;
-$form-switch-transition:          background-position .15s ease-in-out;
+$form-switch-transition:          background-position $stak-dur-quick $stak-ease-out;
 
 $form-switch-focus-color:         $input-focus-border-color;
 $form-switch-focus-bg-image:      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-focus-color}'/></svg>");
@@ -1099,20 +1110,20 @@ $form-range-track-width:          100%;
 $form-range-track-height:         .5rem;
 $form-range-track-cursor:         pointer;
 $form-range-track-bg:             var(--#{$prefix}tertiary-bg);
-$form-range-track-border-radius:  1rem;
+$form-range-track-border-radius:  $stak-radius-chip;
 $form-range-track-box-shadow:     $box-shadow-inset;
 
 $form-range-thumb-width:                   1rem;
 $form-range-thumb-height:                  $form-range-thumb-width;
 $form-range-thumb-bg:                      $component-active-bg;
 $form-range-thumb-border:                  0;
-$form-range-thumb-border-radius:           1rem;
+$form-range-thumb-border-radius:           $stak-radius-chip;
 $form-range-thumb-box-shadow:              0 .1rem .25rem rgba($black, .1);
 $form-range-thumb-focus-box-shadow:        0 0 0 1px $body-bg, $input-focus-box-shadow;
 $form-range-thumb-focus-box-shadow-width:  $input-focus-width; // For focus box shadow issue in Edge
 $form-range-thumb-active-bg:               tint-color($component-active-bg, 70%);
 $form-range-thumb-disabled-bg:             var(--#{$prefix}secondary-color);
-$form-range-thumb-transition:              background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+$form-range-thumb-transition:              background-color $stak-dur-quick $stak-ease-out, border-color $stak-dur-quick $stak-ease-out, box-shadow $stak-dur-quick $stak-ease-out;
 // scss-docs-end form-range-variables
 
 // scss-docs-start form-file-variables
@@ -1132,7 +1143,7 @@ $form-floating-label-height:            1.5em;
 $form-floating-label-opacity:           .65;
 $form-floating-label-transform:         scale(.85) translateY(-.5rem) translateX(.15rem);
 $form-floating-label-disabled-color:    $gray-600;
-$form-floating-transition:              opacity .1s ease-in-out, transform .1s ease-in-out;
+$form-floating-transition:              opacity $stak-dur-quick $stak-ease-out, transform $stak-dur-quick $stak-ease-out;
 // scss-docs-end form-floating-variables
 
 // Form validation
@@ -1216,7 +1227,7 @@ $nav-link-font-size:                null;
 $nav-link-font-weight:              null;
 $nav-link-color:                    var(--#{$prefix}theme-link-color);
 $nav-link-hover-color:              var(--#{$prefix}link-hover-color);
-$nav-link-transition:               color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out;
+$nav-link-transition:               color $stak-dur-quick $stak-ease-out, background-color $stak-dur-quick $stak-ease-out, border-color $stak-dur-quick $stak-ease-out;
 $nav-link-disabled-color:           var(--#{$prefix}secondary-color);
 $nav-link-focus-box-shadow:         $focus-ring-box-shadow;
 
@@ -1258,7 +1269,7 @@ $navbar-toggler-padding-x:          .75rem;
 $navbar-toggler-font-size:          $font-size-lg;
 $navbar-toggler-border-radius:      $btn-border-radius;
 $navbar-toggler-focus-width:        $btn-focus-width;
-$navbar-toggler-transition:         box-shadow .15s ease-in-out;
+$navbar-toggler-transition:         box-shadow $stak-dur-quick $stak-ease-out;
 
 $navbar-light-color:                rgba(var(--#{$prefix}emphasis-color-rgb), .65);
 $navbar-light-hover-color:          rgba(var(--#{$prefix}emphasis-color-rgb), .8);
@@ -1375,7 +1386,7 @@ $pagination-disabled-color:         var(--#{$prefix}secondary-color);
 $pagination-disabled-bg:            var(--#{$prefix}secondary-bg);
 $pagination-disabled-border-color:  var(--#{$prefix}border-color);
 
-$pagination-transition:              color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+$pagination-transition:              color $stak-dur-quick $stak-ease-out, background-color $stak-dur-quick $stak-ease-out, border-color $stak-dur-quick $stak-ease-out, box-shadow $stak-dur-quick $stak-ease-out;
 
 $pagination-border-radius-sm:       var(--#{$prefix}border-radius-sm);
 $pagination-border-radius-lg:       var(--#{$prefix}border-radius-lg);
@@ -1432,7 +1443,7 @@ $accordion-button-padding-y:              $accordion-padding-y;
 $accordion-button-padding-x:              $accordion-padding-x;
 $accordion-button-color:                  var(--#{$prefix}body-color);
 $accordion-button-bg:                     var(--#{$prefix}accordion-bg);
-$accordion-transition:                    $btn-transition, border-radius .15s ease;
+$accordion-transition:                    $btn-transition, border-radius $stak-dur-quick $stak-ease-out;
 $accordion-button-active-bg:              var(--#{$prefix}primary-bg-subtle);
 $accordion-button-active-color:           var(--#{$prefix}primary-text-emphasis);
 
@@ -1442,7 +1453,7 @@ $accordion-button-focus-box-shadow:       $btn-focus-box-shadow;
 $accordion-icon-width:                    1.25rem;
 $accordion-icon-color:                    $body-color;
 $accordion-icon-active-color:             $primary-text-emphasis;
-$accordion-icon-transition:               transform .2s ease-in-out;
+$accordion-icon-transition:               transform $stak-dur-ui $stak-ease-out;
 $accordion-icon-transform:                rotate(-180deg);
 
 $accordion-button-icon:         url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$accordion-icon-color}'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>");
@@ -1519,7 +1530,7 @@ $popover-arrow-outer-color:         var(--#{$prefix}border-color);
 $toast-max-width:                   350px;
 $toast-padding-x:                   .75rem;
 $toast-padding-y:                   .5rem;
-$toast-font-size:                   .875rem;
+$toast-font-size: var(--stak-ui-text-md);
 $toast-color:                       null;
 $toast-background-color:            rgba(var(--#{$prefix}body-bg-rgb), .85);
 $toast-border-width:                var(--#{$prefix}border-width);
@@ -1537,7 +1548,7 @@ $toast-header-border-color:         $toast-border-color;
 // Badges
 
 // scss-docs-start badge-variables
-$badge-font-size:                   .75em;
+$badge-font-size: var(--stak-ui-text-xs);
 $badge-font-weight:                 $font-weight-bold;
 $badge-color:                       $white;
 $badge-padding-y:                   .35em;
@@ -1587,7 +1598,7 @@ $modal-xl:                          1140px;
 
 $modal-fade-transform:              translate(0, -50px);
 $modal-show-transform:              none;
-$modal-transition:                  transform .3s ease-out;
+$modal-transition:                  transform $stak-dur-ui $stak-ease-out;
 $modal-scale-transform:             scale(1.02);
 // scss-docs-end modal-variables
 
@@ -1626,7 +1637,7 @@ $progress-box-shadow:               var(--#{$prefix}box-shadow-inset);
 $progress-bar-color:                $white;
 $progress-bar-bg:                   $primary;
 $progress-bar-animation-timing:     1s linear infinite;
-$progress-bar-transition:           width .6s ease;
+$progress-bar-transition:           width $stak-dur-sync $stak-ease-out;
 // scss-docs-end progress-variables
 
 
@@ -1705,7 +1716,7 @@ $carousel-control-color:             $white;
 $carousel-control-width:             15%;
 $carousel-control-opacity:           .5;
 $carousel-control-hover-opacity:     .9;
-$carousel-control-transition:        opacity .15s ease;
+$carousel-control-transition:        opacity $stak-dur-quick $stak-ease-out;
 
 $carousel-indicator-width:           30px;
 $carousel-indicator-height:          3px;
@@ -1714,7 +1725,7 @@ $carousel-indicator-spacer:          3px;
 $carousel-indicator-opacity:         .5;
 $carousel-indicator-active-bg:       $white;
 $carousel-indicator-active-opacity:  1;
-$carousel-indicator-transition:      opacity .6s ease;
+$carousel-indicator-transition:      opacity $stak-dur-sync $stak-ease-out;
 
 $carousel-caption-width:             70%;
 $carousel-caption-color:             $white;
@@ -1726,8 +1737,8 @@ $carousel-control-icon-width:        2rem;
 $carousel-control-prev-icon-bg:      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$carousel-control-color}'><path d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z'/></svg>");
 $carousel-control-next-icon-bg:      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$carousel-control-color}'><path d='M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z'/></svg>");
 
-$carousel-transition-duration:       .6s;
-$carousel-transition:                transform $carousel-transition-duration ease-in-out; // Define transform transition first if using multiple transitions (e.g., `transform 2s ease, opacity .5s ease-out`)
+$carousel-transition-duration:       $stak-dur-sync;
+$carousel-transition:                transform $carousel-transition-duration $stak-ease-out; // Define transform transition first if using multiple transitions (e.g., `transform 2s ease, opacity .5s ease-out`)
 // scss-docs-end carousel-variables
 
 // scss-docs-start carousel-dark-variables
@@ -1778,7 +1789,7 @@ $offcanvas-padding-y:               $modal-inner-padding;
 $offcanvas-padding-x:               $modal-inner-padding;
 $offcanvas-horizontal-width:        400px;
 $offcanvas-vertical-height:         30vh;
-$offcanvas-transition-duration:     .3s;
+$offcanvas-transition-duration:     $stak-dur-ui;
 $offcanvas-border-color:            $modal-content-border-color;
 $offcanvas-border-width:            $modal-content-border-width;
 $offcanvas-title-line-height:       $modal-title-line-height;

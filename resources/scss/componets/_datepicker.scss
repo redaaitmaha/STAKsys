@@ -52,7 +52,7 @@
 }
 
 .flatpickr-current-month {
-  font-size: 0.9375rem;
+  font-size: var(--stak-ui-text-md);
   font-weight: 600;
   color: var(--bs-body-color);
   padding-top: 0.25rem;
@@ -68,7 +68,7 @@
 
 span.flatpickr-weekday {
   color: var(--bs-secondary-color);
-  font-size: 0.6875rem;
+  font-size: var(--stak-ui-text-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -81,7 +81,7 @@ span.flatpickr-weekday {
   margin: 1px;
   border-radius: var(--stak-radius-chip);
   border: 1px solid transparent;
-  font-size: 0.8125rem;
+  font-size: var(--stak-ui-text-sm);
   color: var(--bs-body-color);
 
   &:hover,

@@ -25,11 +25,6 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        return view('payments.create', ['invoices' => Invoice::with('client')->orderByDesc('issue_date')->get()]);
-    }
-
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([

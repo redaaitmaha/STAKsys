@@ -29,11 +29,6 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        return view('projects.create', ['clients' => Client::orderBy('name')->get()]);
-    }
-
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);

@@ -15,19 +15,26 @@
                 }
             })();
         </script>
-        @vite(['resources/scss/app.scss', 'resources/scss/icons.scss', 'resources/js/app.js'])
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+        {{-- app.scss is imported by app.js; listing it here too shipped the whole stylesheet twice (~338 KB per page). --}}
+        @vite(['resources/scss/icons.scss', 'resources/js/app.js'])
+        {{-- Self-hosted Be Vietnam Pro (latin, 4 weights, ~87 KB total).
+             Preloaded so first paint has the real font instead of a swap-in. --}}
+        <link rel="preload" href="/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="/fonts/be-vietnam-pro.css">
+        {{-- Icon font (IcoFont, 56-glyph subset): 9 KB, preloaded so
+             navigation icons render on first paint instead of popping in. --}}
+        <link rel="preload" href="/fonts/icofont-subset.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="/fonts/icofont.css">
     </head>
-    <body data-sidebar-size="default">
+    <body data-sidebar-size="collapsed">
         <!-- Topbar -->
         <div class="topbar d-print-none">
             <div class="container-xxl">
                 <nav class="topbar-custom d-flex justify-content-between" id="topbar-custom">
                     <ul class="topbar-item list-unstyled d-inline-flex align-items-center mb-0">
                         <li>
-                            <button class="nav-link mobile-menu-btn nav-icon" id="togglemenu" onclick="toggleSidebar()">
+                            <button class="nav-link mobile-menu-btn nav-icon" id="togglemenu" onclick="toggleSidebar()" aria-label="Toggle sidebar menu" aria-expanded="false" aria-controls="startbarCollapse">
                                 <i class="icofont-navigation-menu"></i>
                             </button>
                         </li>
@@ -39,10 +46,10 @@
                     </ul>
                     <ul class="topbar-item list-unstyled d-inline-flex align-items-center mb-0">
                         <li class="hide-phone app-search">
-                            <button type="button" onclick="openCommandPalette()" class="btn btn-light border-0 d-flex align-items-center gap-2 top-search py-1" style="font-size:13px; color:#6c757d;">
+                            <button type="button" onclick="openCommandPalette()" class="btn btn-light border-0 d-flex align-items-center gap-2 top-search py-1" style="font-size:13px; color:#6c757d;" aria-label="Search (opens command palette)">
                                 <i class="icofont-search"></i>
                                 <span>Search...</span>
-                                <kbd class="bg-light px-1 rounded small">⌘K</kbd>
+                                <kbd class="stak-kbd">⌘K</kbd>
                             </button>
                         </li>
                         <li class="topbar-item">
@@ -91,6 +98,7 @@
         </div>
 
         <!-- Startbar (sidebar) -->
+        <div class="startbar-overlay d-print-none" onclick="toggleSidebar()" aria-hidden="true"></div>
         <div class="startbar d-print-none">
             <div class="brand">
                 <a href="{{ route('dashboard') }}" class="logo">
@@ -210,7 +218,9 @@
             function toggleSidebar() {
                 const body = document.body;
                 const current = body.getAttribute('data-sidebar-size');
-                body.setAttribute('data-sidebar-size', current === 'default' ? 'collapsed' : 'default');
+                const next = current === 'default' ? 'collapsed' : 'default';
+                body.setAttribute('data-sidebar-size', next);
+                document.getElementById('togglemenu')?.setAttribute('aria-expanded', next === 'default' ? 'true' : 'false');
             }
 
             function toggleTheme() {

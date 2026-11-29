@@ -104,7 +104,7 @@
             <div class="flex-grow-1 min-w-0">
                 <template x-if="attachment">
                     <div class="msg-attachment-chip mb-1">
-                        <i class="icofont-file"></i>
+                        <i class="icofont-file-document"></i>
                         <span x-text="attachment.name"></span>
                         <button type="button" class="btn-close btn-close-sm" style="font-size:8px" @click="clearAttachment()"></button>
                     </div>
@@ -122,8 +122,8 @@
                 </template>
             </div>
 
-            <button type="submit" class="btn btn-primary flex-shrink-0" :disabled="sending">
-                <i class="icofont-send"></i>
+            <button type="submit" class="btn btn-primary flex-shrink-0" :disabled="sending" aria-label="Send message">
+                <i class="icofont-paper-plane"></i>
                 <span class="ms-1" x-text="sending ? 'Sending…' : 'Send'"></span>
             </button>
         </div>

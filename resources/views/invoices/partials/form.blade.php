@@ -25,23 +25,23 @@
 {{-- Primary pair: who the invoice is for, and what it covers. --}}
 <div class="row g-3">
     <div class="col-md-6">
-        <label for="client_id" class="form-label">Client</label>
-        <x-ui.combobox
-            name="client_id"
-            :options="$clients"
-            :selected="$selectedClient"
-            placeholder="Select a client"
-            required
-        />
-        <x-input-error :messages="$errors->get('client_id')" />
+        <x-ui.field label="Client" name="client_id" required>
+            <x-ui.combobox
+                name="client_id"
+                :options="$clients"
+                :selected="$selectedClient"
+                placeholder="Select a client"
+                required
+            />
+        </x-ui.field>
     </div>
 
     @if ($withDescription)
         <div class="col-md-6">
-            <label for="description" class="form-label">Description (optional) <span class="text-muted fs-12">— shown on the PDF</span></label>
-            <input id="description" name="description" type="text" value="{{ old('description', $invoice->description ?? '') }}" maxlength="255"
-                   class="form-control @error('description') is-invalid @enderror" placeholder="e.g. Brand identity design — March retainer">
-            <x-input-error :messages="$errors->get('description')" />
+            <x-ui.field label="Description (optional)" name="description" help="Shown on the PDF.">
+                <input id="description" name="description" type="text" value="{{ old('description', $invoice->description ?? '') }}" maxlength="255"
+                       class="form-control @error('description') is-invalid @enderror" placeholder="e.g. Brand identity design — March retainer">
+            </x-ui.field>
         </div>
     @endif
 </div>
@@ -55,14 +55,15 @@
         {{-- Draft | Sent | Paid are short, so the segmented control stays in a
              half-width column without squeezing. --}}
         <div class="col-md-6">
-            <label id="status-label" class="form-label">Status</label>
-            <x-ui.pill-select
-                name="status"
-                :options="['draft' => 'Draft', 'sent' => 'Sent', 'paid' => 'Paid']"
-                :selected="old('status', $invoice->status ?? 'draft')"
-                aria-label="Invoice status"
-            />
-            <x-input-error :messages="$errors->get('status')" />
+            <x-ui.field label="Status" name="status">
+                <x-ui.pill-select
+                    id="status"
+                    name="status"
+                    :options="['draft' => 'Draft', 'sent' => 'Sent', 'paid' => 'Paid']"
+                    :selected="old('status', $invoice->status ?? 'draft')"
+                    aria-label="Invoice status"
+                />
+            </x-ui.field>
         </div>
 
         @if ($withAmount)
@@ -70,49 +71,47 @@
                  `:` attribute would be evaluated as PHP by Blade. The class is
                  styled onto the inner control via _field-controls.scss. --}}
             <div class="col-md-6">
-                <label for="amount" class="form-label">Amount</label>
-                <div class="@error('amount') is-invalid @enderror" :class="amountTouched && amountError ? 'is-invalid' : ''">
-                    <x-ui.currency-input
-                        name="amount"
-                        :value="old('amount', $invoice->amount ?? '')"
-                        placeholder="0.00"
-                        x-on:currency-changed="amount = $event.detail.value; amountTouched = true"
-                        x-on:focusout="amountTouched = true"
-                    />
-                </div>
-                <div x-show="amountTouched && amountError" class="text-danger small mt-1" x-text="amountError"></div>
-                <x-input-error :messages="$errors->get('amount')" />
+                <x-ui.field label="Amount" name="amount">
+                    <div class="@error('amount') is-invalid @enderror" :class="amountTouched && amountError ? 'is-invalid' : ''">
+                        <x-ui.currency-input
+                            name="amount"
+                            :value="old('amount', $invoice->amount ?? '')"
+                            placeholder="0.00"
+                            x-on:currency-changed="amount = $event.detail.value; amountTouched = true"
+                            x-on:focusout="amountTouched = true"
+                        />
+                    </div>
+                    <div x-show="amountTouched && amountError" class="text-danger small mt-1" x-text="amountError"></div>
+                </x-ui.field>
             </div>
         @endif
 
         <div class="col-md-6">
-            <label for="issue_date" class="form-label">Issue date</label>
-            <div class="@error('issue_date') is-invalid @enderror">
-                <x-ui.date-picker
-                    name="issue_date"
-                    :value="$issueDate"
-                    placeholder="Select date"
-                    x-on:date-selected="issueDate = $event.detail.value"
-                />
-            </div>
-            <x-input-error :messages="$errors->get('issue_date')" />
+            <x-ui.field label="Issue date" name="issue_date">
+                <div class="@error('issue_date') is-invalid @enderror">
+                    <x-ui.date-picker
+                        name="issue_date"
+                        :value="$issueDate"
+                        placeholder="Select date"
+                        x-on:date-selected="issueDate = $event.detail.value"
+                    />
+                </div>
+            </x-ui.field>
         </div>
 
         <div class="col-md-6">
-            <label for="due_date" class="form-label">Due date (optional)</label>
-            <div class="@error('due_date') is-invalid @enderror" :class="dueTouched && dueDateError ? 'is-invalid' : ''">
-                <x-ui.date-picker
-                    name="due_date"
-                    :value="$dueDate"
-                    placeholder="Select date"
-                    x-on:date-selected="dueDate = $event.detail.value; dueTouched = true"
-                />
-            </div>
-            <div x-show="dueTouched && dueDateError" class="text-danger small mt-1" x-text="dueDateError"></div>
-            @if ($withLineItems)
-                <div class="form-text text-muted fs-12">Optional — auto-set from payment terms if blank.</div>
-            @endif
-            <x-input-error :messages="$errors->get('due_date')" />
+            <x-ui.field label="Due date (optional)" name="due_date"
+                        :help="$withLineItems ? 'Optional — auto-set from payment terms if blank.' : null">
+                <div class="@error('due_date') is-invalid @enderror" :class="dueTouched && dueDateError ? 'is-invalid' : ''">
+                    <x-ui.date-picker
+                        name="due_date"
+                        :value="$dueDate"
+                        placeholder="Select date"
+                        x-on:date-selected="dueDate = $event.detail.value; dueTouched = true"
+                    />
+                </div>
+                <div x-show="dueTouched && dueDateError" class="text-danger small mt-1" x-text="dueDateError"></div>
+            </x-ui.field>
         </div>
     </div>
 </div>
@@ -128,9 +127,9 @@
 @if ($withNotes)
     <div class="row g-3 mt-0">
         <div class="col-12">
-            <label for="notes" class="form-label">Notes (optional)</label>
-            <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes', $invoice->notes ?? '') }}</textarea>
-            <x-input-error :messages="$errors->get('notes')" />
+            <x-ui.field label="Notes (optional)" name="notes">
+                <textarea id="notes" name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes', $invoice->notes ?? '') }}</textarea>
+            </x-ui.field>
         </div>
     </div>
 @endif

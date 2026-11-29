@@ -27,11 +27,11 @@
             display: inline-flex;
             .nav-item {
                 border: 2px solid rgba($gray-500, 0.2);
-                border-radius: 4px;
+                border-radius: var(--stak-radius-xs);
                 margin-right: 5px;
             }
             .nav-link {
-                border-radius: 3px;
+                border-radius: var(--stak-radius-xs);
                 padding: 10px 14px;
                 &.active {
                     background-color: rgba($primary, 0.08);
@@ -42,7 +42,7 @@
                     }
                 }
                 i {
-                    font-size: 24px;
+                    font-size: var(--stak-ui-text-xl);
                     vertical-align: middle;
                     color: $secondary;
                 }

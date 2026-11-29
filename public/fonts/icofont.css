@@ -1,0 +1,10 @@
+/* IcoFont subset for STAK (58 glyphs). Served by Laravel from /fonts so the
+   font URL resolves the same way in Vite dev mode and in production builds. */
+@font-face {
+  font-family: IcoFont;
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  src: url('icofont-subset.woff2') format("woff2"),
+    url('icofont-subset.woff') format("woff");
+}

@@ -2,15 +2,11 @@
     @section('title', 'Invoice Creator')
 
     <x-slot name="header">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
-                <h4 class="mb-0 fw-semibold">Invoice Creator</h4>
-                <p class="text-muted mb-0">Fill the form — the invoice updates live.</p>
-            </div>
-            <a href="{{ route('invoices.index') }}" class="btn btn-light border">
-                <i class="icofont-arrow-left me-1"></i> Back to invoices
-            </a>
-        </div>
+        <x-ui.page-header title="Invoice Creator" subtitle="Fill the form — the invoice updates live.">
+            <x-slot name="actions">
+                <x-ui.button variant="secondary" :href="route('invoices.index')" icon="arrow-left">Back to invoices</x-ui.button>
+            </x-slot>
+        </x-ui.page-header>
     </x-slot>
 
     {{-- All page styles live in componets/_creator.scss, on the tokens. --}}
@@ -19,142 +15,156 @@
 
         {{-- ================= LEFT: multi-step form ================= --}}
         <div class="col-xl-7">
-            <div class="card creator-form">
-                <div class="card-body">
+            <x-ui.card class="creator-form">
+                {{-- progress indicator --}}
+                <div class="d-flex align-items-center mb-4">
+                    <template x-for="(label, i) in ['Client', 'Billing', 'Items', 'Payment']" :key="i">
+                        <div class="d-flex align-items-center flex-fill" style="min-width:0">
+                            <span class="creator-progress-dot"
+                                  :class="{ current: step === i+1, done: step > i+1 }"
+                                  x-text="step > i+1 ? '✓' : (i+1)"></span>
+                            <span class="ms-2 d-none d-md-inline small fw-medium creator-progress-label"
+                                  :class="{ 'creator-progress-label--current': step === i+1 }"
+                                  x-text="label"></span>
+                            <div class="creator-progress-line" :class="{ done: step > i+1 }" x-show="i < 3"></div>
+                        </div>
+                    </template>
+                </div>
 
-                    {{-- progress indicator --}}
-                    <div class="d-flex align-items-center mb-4">
-                        <template x-for="(label, i) in ['Client', 'Billing', 'Items', 'Payment']" :key="i">
-                            <div class="d-flex align-items-center flex-fill" style="min-width:0">
-                                <span class="creator-progress-dot"
-                                      :class="{ current: step === i+1, done: step > i+1 }"
-                                      x-text="step > i+1 ? '✓' : (i+1)"></span>
-                                <span class="ms-2 d-none d-md-inline small fw-medium creator-progress-label"
-                                      :class="{ 'creator-progress-label--current': step === i+1 }"
-                                      x-text="label"></span>
-                                <div class="creator-progress-line" :class="{ done: step > i+1 }" x-show="i < 3"></div>
-                            </div>
-                        </template>
-                    </div>
+                <form id="create-invoice-form" method="POST" action="{{ route('invoices.creator.store') }}" x-on:submit="submitForm($event)">
+                    @csrf
 
-                    <form method="POST" action="{{ route('invoices.creator.store') }}" @submit="submitForm($event)">
-                        @csrf
-
-                        {{-- ============ STEP 1: client ============ --}}
-                        <div class="creator-step" :class="{ active: step === 1 }">
-                            <div class="mb-3">
-                                <label class="form-label">Select client</label>
+                    {{-- ============ STEP 1: client ============ --}}
+                    <div class="creator-step" :class="{ active: step === 1 }">
+                        <div class="mb-3">
+                            <x-ui.field label="Select client" name="client_id">
                                 <x-ui.combobox
                                     name="client_id"
                                     :options="$clients"
+                                    :selected="$preselectedClientId ?? null"
                                     placeholder="— choose an existing client —"
                                     aria-label="Client"
                                     x-on:combobox-selected="clientId = $event.detail.value ?? ''; onClientChange()"
                                 />
-                            </div>
+                            </x-ui.field>
+                        </div>
 
-                            <div class="text-center text-muted small my-3">or</div>
+                        <div class="text-center text-muted small my-3">or</div>
 
-                            <div class="border rounded-3 p-3 bg-light-subtle" x-show="clientId === ''" x-cloak>
-                                <p class="fw-semibold mb-2 fs-14">Add a new client</p>
-                                <div class="row g-2">
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control form-control-sm" placeholder="Full name *"
+                        <div class="border rounded-3 p-3 bg-light-subtle" x-show="clientId === ''" x-cloak>
+                            <p class="fw-semibold mb-2 fs-14">Add a new client</p>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <x-ui.field label="Full name" name="new_client.name" required>
+                                        <input type="text" id="new_client.name" class="form-control form-control-sm" placeholder="Full name"
                                                name="new_client[name]" x-model="newClient.name">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <input type="email" class="form-control form-control-sm" placeholder="Email"
+                                    </x-ui.field>
+                                </div>
+                                <div class="col-md-6">
+                                    <x-ui.field label="Email" name="new_client.email">
+                                        <input type="email" id="new_client.email" class="form-control form-control-sm" placeholder="Email"
                                                name="new_client[email]" x-model="newClient.email">
-                                    </div>
+                                    </x-ui.field>
                                 </div>
-                                @error('new_client.name') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="d-flex justify-content-end mt-4">
-                                <button type="button" class="btn btn-primary px-4" @click="step = 2" :disabled="!clientChosen">
-                                    Next <span x-text="(step) + '/4'"></span> <i class="icofont-arrow-right ms-1"></i>
-                                </button>
                             </div>
                         </div>
 
-                        {{-- ============ STEP 2: billing details ============ --}}
-                        <div class="creator-step" :class="{ active: step === 2 }">
-                            <p class="text-muted small mb-3">Billing details for <strong x-text="billingName()"></strong> — saved to the client record on submit.</p>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Company name</label>
-                                    <input type="text" class="form-control" placeholder="Company" name="new_client[company]" x-model="billing.company">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Tax ID / VAT number</label>
-                                    <input type="text" class="form-control" placeholder="ICE / VAT / IF" name="new_client[tax_id]" x-model="billing.tax_id">
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label">Address</label>
-                                    <input type="text" class="form-control" placeholder="Street address" name="new_client[address]" x-model="billing.address">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">City</label>
-                                    <input type="text" class="form-control" placeholder="City" name="new_client[city]" x-model="billing.city">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">State / Region</label>
-                                    <input type="text" class="form-control" placeholder="State" name="new_client[state]" x-model="billing.state">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">ZIP</label>
-                                    <input type="text" class="form-control" placeholder="ZIP" name="new_client[zip]" x-model="billing.zip">
-                                </div>
+                        <div class="d-flex justify-content-end mt-4">
+                            <x-ui.button class="px-4" x-on:click="step = 2" x-bind:disabled="!clientChosen">
+                                Next <span x-text="(step) + '/4'"></span> <i class="icofont-arrow-right ms-1"></i>
+                            </x-ui.button>
+                        </div>
+                    </div>
+
+                    {{-- ============ STEP 2: billing details ============ --}}
+                    <div class="creator-step" :class="{ active: step === 2 }">
+                        <p class="text-muted small mb-3">Billing details for <strong x-text="billingName()"></strong> — saved to the client record on submit.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <x-ui.field label="Company name" name="new_client.company">
+                                    <input type="text" id="new_client.company" class="form-control" placeholder="Company" name="new_client[company]" x-model="billing.company">
+                                </x-ui.field>
                             </div>
-                            <div class="d-flex justify-content-between mt-4">
-                                <button type="button" class="btn btn-light border" @click="step = 1"><i class="icofont-arrow-left me-1"></i> Back</button>
-                                <button type="button" class="btn btn-primary px-4" @click="step = 3">Next <span x-text="step + '/4'"></span> <i class="icofont-arrow-right ms-1"></i></button>
+                            <div class="col-md-6">
+                                <x-ui.field label="Tax ID / VAT number" name="new_client.tax_id">
+                                    <input type="text" id="new_client.tax_id" class="form-control" placeholder="ICE / VAT / IF" name="new_client[tax_id]" x-model="billing.tax_id">
+                                </x-ui.field>
+                            </div>
+                            <div class="col-12">
+                                <x-ui.field label="Address" name="new_client.address">
+                                    <input type="text" id="new_client.address" class="form-control" placeholder="Street address" name="new_client[address]" x-model="billing.address">
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="City" name="new_client.city">
+                                    <input type="text" id="new_client.city" class="form-control" placeholder="City" name="new_client[city]" x-model="billing.city">
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="State / Region" name="new_client.state">
+                                    <input type="text" id="new_client.state" class="form-control" placeholder="State" name="new_client[state]" x-model="billing.state">
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="ZIP" name="new_client.zip">
+                                    <input type="text" id="new_client.zip" class="form-control" placeholder="ZIP" name="new_client[zip]" x-model="billing.zip">
+                                </x-ui.field>
                             </div>
                         </div>
+                        <div class="d-flex justify-content-between mt-4">
+                            <x-ui.button variant="secondary" x-on:click="step = 1" icon="arrow-left">Back</x-ui.button>
+                            <x-ui.button class="px-4" x-on:click="step = 3">
+                                Next <span x-text="step + '/4'"></span> <i class="icofont-arrow-right ms-1"></i>
+                            </x-ui.button>
+                        </div>
+                    </div>
 
-                        {{-- ============ STEP 3: line items ============ --}}
-                        <div class="creator-step" :class="{ active: step === 3 }">
-                            <div class="border rounded-3 p-3 bg-light-subtle mb-3">
-                                <template x-for="(item, index) in items" :key="item.id">
-                                    <div class="row g-2 align-items-center mb-2 line-row">
-                                        <div class="col-md-5 col-12">
-                                            <input type="text" class="form-control form-control-sm" placeholder="Description"
-                                                   :name="`items[${index}][description]`" x-model="item.description">
-                                        </div>
-                                        <div class="col-4 col-md-2">
-                                            <input type="number" step="0.01" min="0.01" class="form-control form-control-sm" placeholder="Qty"
-                                                   :name="`items[${index}][quantity]`" x-model.number="item.quantity">
-                                        </div>
-                                        <div class="col-4 col-md-2">
-                                            <input type="number" step="0.01" min="0" class="form-control form-control-sm" placeholder="Price"
-                                                   :name="`items[${index}][unit_price]`" x-model.number="item.unit_price">
-                                        </div>
-                                        <div class="col-3 col-md-2 text-end small fw-semibold text-nowrap">
-                                            <span x-text="fmt(item.quantity * item.unit_price)"></span>
-                                        </div>
-                                        <div class="col-1 text-end">
-                                            <button type="button" class="btn btn-sm btn-outline-danger border-0" @click="removeItem(index)" x-show="items.length > 1">
-                                                <i class="icofont-trash"></i>
-                                            </button>
-                                        </div>
+                    {{-- ============ STEP 3: line items ============ --}}
+                    <div class="creator-step" :class="{ active: step === 3 }">
+                        <div class="border rounded-3 p-3 bg-light-subtle mb-3">
+                            <template x-for="(item, index) in items" :key="item.id">
+                                <div class="row g-2 align-items-center mb-2 line-row">
+                                    <div class="col-md-5 col-12">
+                                        <label class="visually-hidden" :for="`item-${index}-description`">Description</label>
+                                        <input type="text" :id="`item-${index}-description`" class="form-control form-control-sm" placeholder="Description"
+                                               :name="`items[${index}][description]`" x-model="item.description">
                                     </div>
-                                </template>
-                                <button type="button" class="btn btn-sm btn-outline-primary" @click="addItem()">
-                                    <i class="icofont-plus me-1"></i> Add line
-                                </button>
-                            </div>
+                                    <div class="col-4 col-md-2">
+                                        <label class="visually-hidden" :for="`item-${index}-quantity`">Quantity</label>
+                                        <input type="number" :id="`item-${index}-quantity`" step="0.01" min="0.01" class="form-control form-control-sm" placeholder="Qty"
+                                               :name="`items[${index}][quantity]`" x-model.number="item.quantity">
+                                    </div>
+                                    <div class="col-4 col-md-2">
+                                        <label class="visually-hidden" :for="`item-${index}-unit-price`">Price</label>
+                                        <input type="number" :id="`item-${index}-unit-price`" step="0.01" min="0" class="form-control form-control-sm" placeholder="Price"
+                                               :name="`items[${index}][unit_price]`" x-model.number="item.unit_price">
+                                    </div>
+                                    <div class="col-3 col-md-2 text-end small fw-semibold text-nowrap">
+                                        <span x-text="fmt(item.quantity * item.unit_price)"></span>
+                                    </div>
+                                    <div class="col-1 text-end">
+                                        <x-ui.button variant="outline-danger" size="sm" class="border-0" icon="trash"
+                                                     x-show="items.length > 1" x-on:click="removeItem(index)"
+                                                     aria-label="Remove line" />
+                                    </div>
+                                </div>
+                            </template>
+                            <x-ui.button variant="outline-primary" size="sm" icon="plus" x-on:click="addItem()">Add line</x-ui.button>
+                        </div>
 
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label">Discount</label>
-                                    <input type="number" step="0.01" min="0" class="form-control" name="discount" x-model.number="discount" placeholder="0.00">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Tax rate %</label>
-                                    <input type="number" step="0.01" min="0" max="100" class="form-control" name="tax_rate" x-model.number="taxRate" placeholder="e.g. 20">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Currency</label>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <x-ui.field label="Discount" name="discount">
+                                    <input type="number" id="discount" step="0.01" min="0" class="form-control" name="discount" x-model.number="discount" placeholder="0.00">
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="Tax rate %" name="tax_rate">
+                                    <input type="number" id="tax_rate" step="0.01" min="0" max="100" class="form-control" name="tax_rate" x-model.number="taxRate" placeholder="e.g. 20">
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="Currency" name="currency">
                                     <x-ui.combobox
                                         name="currency"
                                         :options="['MAD', 'USD', 'EUR', 'GBP', 'CHF', 'CAD', 'AUD', 'JPY', 'CNY', 'AED', 'SAR', 'TND', 'DZD', 'EGP']"
@@ -164,21 +174,24 @@
                                         aria-label="Currency"
                                         x-on:combobox-selected="currency = $event.detail.value"
                                     />
-                                </div>
-                            </div>
-                            @error('items') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-
-                            <div class="d-flex justify-content-between mt-4">
-                                <button type="button" class="btn btn-light border" @click="step = 2"><i class="icofont-arrow-left me-1"></i> Back</button>
-                                <button type="button" class="btn btn-primary px-4" @click="step = 4">Next <span x-text="step + '/4'"></span> <i class="icofont-arrow-right ms-1"></i></button>
+                                </x-ui.field>
                             </div>
                         </div>
+                        @error('items') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
 
-                        {{-- ============ STEP 4: payment info ============ --}}
-                        <div class="creator-step" :class="{ active: step === 4 }">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Payable in (method)</label>
+                        <div class="d-flex justify-content-between mt-4">
+                            <x-ui.button variant="secondary" x-on:click="step = 2" icon="arrow-left">Back</x-ui.button>
+                            <x-ui.button class="px-4" x-on:click="step = 4">
+                                Next <span x-text="step + '/4'"></span> <i class="icofont-arrow-right ms-1"></i>
+                            </x-ui.button>
+                        </div>
+                    </div>
+
+                    {{-- ============ STEP 4: payment info ============ --}}
+                    <div class="creator-step" :class="{ active: step === 4 }">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <x-ui.field label="Payable in (method)" name="payment_method">
                                     <x-ui.combobox
                                         name="payment_method"
                                         :options="['Bank transfer', 'Cash', 'Card', 'PayPal', 'Crypto (USDT)', 'Crypto (BTC)', 'Crypto (ETH)', 'Other']"
@@ -187,9 +200,10 @@
                                         aria-label="Payable in"
                                         x-on:combobox-selected="payment.method = $event.detail.value ?? ''"
                                     />
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Payment terms</label>
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-6">
+                                <x-ui.field label="Payment terms" name="payment_terms">
                                     <x-ui.combobox
                                         name="payment_terms"
                                         :options="['' => '—', 'on_receipt' => 'Due on receipt', 'net_7' => 'Net 7', 'net_15' => 'Net 15', 'net_30' => 'Net 30', 'net_60' => 'Net 60']"
@@ -198,45 +212,47 @@
                                         aria-label="Payment terms"
                                         x-on:combobox-selected="payment.terms = $event.detail.value ?? ''"
                                     />
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label">Wallet / Account + network or instructions</label>
-                                    <textarea class="form-control" rows="3" name="payment_details" x-model="payment.details"
+                                </x-ui.field>
+                            </div>
+                            <div class="col-12">
+                                <x-ui.field label="Wallet / Account + network or instructions" name="payment_details">
+                                    <textarea id="payment_details" class="form-control" rows="3" name="payment_details" x-model="payment.details"
                                               placeholder="e.g. USDT (TRC-20) — TXv9...wallet address, or Bank: Attijariwafa, RIB 007 780 ..."></textarea>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Issue date</label>
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="Issue date" name="issue_date">
                                     <x-ui.date-picker
                                         name="issue_date"
                                         :value="now()->format('Y-m-d')"
                                         placeholder="Select date"
                                         x-on:date-selected="issueDate = $event.detail.value"
                                     />
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Due date <span class="text-muted fw-normal">(auto from terms if blank)</span></label>
+                                </x-ui.field>
+                            </div>
+                            <div class="col-md-4">
+                                <x-ui.field label="Due date" name="due_date" help="Auto from the payment terms if blank.">
                                     <x-ui.date-picker
                                         name="due_date"
                                         placeholder="Select date"
                                         x-on:date-selected="dueDate = $event.detail.value"
                                     />
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Notes</label>
-                                    <input type="text" class="form-control" name="notes" x-model="notes" placeholder="Optional note for the client">
-                                </div>
+                                </x-ui.field>
                             </div>
-
-                            <div class="d-flex justify-content-between align-items-center mt-4">
-                                <button type="button" class="btn btn-light border" @click="step = 3"><i class="icofont-arrow-left me-1"></i> Back</button>
-                                <button type="submit" class="btn btn-primary px-4 fw-semibold">
-                                    <i class="icofont-check-circled me-1"></i> Create Invoice
-                                </button>
+                            <div class="col-md-4">
+                                <x-ui.field label="Notes" name="notes">
+                                    <input type="text" id="notes" class="form-control" name="notes" x-model="notes" placeholder="Optional note for the client">
+                                </x-ui.field>
                             </div>
                         </div>
-                    </form>
-                </div>
-            </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <x-ui.button variant="secondary" x-on:click="step = 3" icon="arrow-left">Back</x-ui.button>
+                            <x-ui.submit-button form="create-invoice-form" label="Create Invoice" icon="check-circled" class="px-4 fw-semibold" />
+                        </div>
+                    </div>
+                </form>
+            </x-ui.card>
         </div>
 
         {{-- ================= RIGHT: live preview ================= --}}
@@ -256,13 +272,13 @@
                             @endif
                             <div>
                                 <p class="mb-0 fw-bold fs-14" x-text="from.name || '{{ auth()->user()->brand_name ?? auth()->user()->name }}'"></p>
-                                <p class="mb-0 text-muted" style="font-size:11px" x-text="from.email || '{{ auth()->user()->email }}'"></p>
+                                <p class="mb-0 text-muted fs-11" x-text="from.email || '{{ auth()->user()->email }}'"></p>
                             </div>
                         </div>
                         <div class="text-end">
                             <h5 class="creator-invoice-word">INVOICE</h5>
                             <p class="mb-0 fw-semibold" x-text="@js($nextNumber)"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px">
+                            <p class="mb-0 text-muted fs-11">
                                 Issued <span x-text="issueDate || '—'"></span>
                                 · Due <span x-text="effectiveDueDate() || '—'"></span>
                             </p>
@@ -272,28 +288,28 @@
                     {{-- from / to --}}
                     <div class="row g-3 mb-3">
                         <div class="col-6">
-                            <p class="text-muted mb-1 fw-semibold" style="font-size:10px; letter-spacing:1px;">FROM</p>
+                            <p class="text-muted mb-1 fw-semibold fs-10 text-uppercase creator-eyebrow">From</p>
                             <p class="mb-0 fw-semibold fs-13" x-text="from.name || '{{ auth()->user()->brand_name ?? auth()->user()->name }}'"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="from.email || '{{ auth()->user()->email }}'"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="from.address || '{{ auth()->user()->brand_address }}'"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="from.taxId || '{{ auth()->user()->tax_id ? 'Tax ID: '.auth()->user()->tax_id : '' }}'"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="from.email || '{{ auth()->user()->email }}'"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="from.address || '{{ auth()->user()->brand_address }}'"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="from.taxId || '{{ auth()->user()->tax_id ? 'Tax ID: '.auth()->user()->tax_id : '' }}'"></p>
                         </div>
                         <div class="col-6">
-                            <p class="text-muted mb-1 fw-semibold" style="font-size:10px; letter-spacing:1px;">TO</p>
+                            <p class="text-muted mb-1 fw-semibold fs-10 text-uppercase creator-eyebrow">To</p>
                             <div class="d-flex align-items-center gap-2 mb-1">
                                 <span class="creator-avatar"
                                       x-text="toInitials()"></span>
                                 <p class="mb-0 fw-semibold fs-13" x-text="to.name || 'Select a client'"></p>
                             </div>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="to.company"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="to.email"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="toAddressLine()"></p>
-                            <p class="mb-0 text-muted" style="font-size:11px" x-text="to.taxId ? 'Tax ID: ' + to.taxId : ''"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="to.company"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="to.email"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="toAddressLine()"></p>
+                            <p class="mb-0 text-muted fs-11" x-text="to.taxId ? 'Tax ID: ' + to.taxId : ''"></p>
                         </div>
                     </div>
 
                     {{-- items table --}}
-                    <table class="table table-sm mb-2" style="font-size: 12px;">
+                    <table class="table table-sm mb-2 fs-12">
                         <thead>
                             <tr class="table-light">
                                 <th>Description</th>
@@ -315,16 +331,16 @@
                     </table>
 
                     {{-- totals --}}
-                    <div class="ms-auto" style="width: 240px;">
-                        <div class="d-flex justify-content-between py-1" style="font-size:12px;">
+                    <div class="ms-auto creator-totals">
+                        <div class="d-flex justify-content-between py-1 fs-12">
                             <span class="text-muted">Subtotal</span>
                             <span class="fw-medium" x-text="fmt(subtotal())"></span>
                         </div>
-                        <div class="d-flex justify-content-between py-1" style="font-size:12px;" x-show="discount > 0">
+                        <div class="d-flex justify-content-between py-1 fs-12" x-show="discount > 0">
                             <span class="text-muted">Discount</span>
                             <span class="fw-medium text-danger" x-text="'− ' + fmt(discount)"></span>
                         </div>
-                        <div class="d-flex justify-content-between py-1" style="font-size:12px;" x-show="taxRate > 0">
+                        <div class="d-flex justify-content-between py-1 fs-12" x-show="taxRate > 0">
                             <span class="text-muted">Tax <span x-text="'(' + taxRate + '%)'"></span></span>
                             <span class="fw-medium" x-text="fmt(taxAmount())"></span>
                         </div>
@@ -339,10 +355,10 @@
                         <p class="mb-1 fw-semibold fs-12 creator-pay-heading">
                             <i class="icofont-money me-1"></i>Payable in <span x-text="payment.method || '—'"></span>
                         </p>
-                        <p class="mb-0 text-muted" style="font-size:11px; white-space: pre-line;" x-text="payment.details"></p>
+                        <p class="mb-0 text-muted fs-11 creator-pay-details" x-text="payment.details"></p>
                     </div>
 
-                    <p class="text-center text-muted mb-0 mt-3" style="font-size:10px;">
+                    <p class="text-center text-muted mb-0 mt-3 fs-10">
                         Powered by <span class="fw-semibold creator-powered">STAK</span>
                     </p>
                 </div>
@@ -354,7 +370,7 @@
         function invoiceCreator() {
             return {
                 step: 1,
-                clientId: '',
+                clientId: '{{ $preselectedClientId ?? '' }}',
                 newClient: { name: '', email: '' },
                 billing: { company: '', tax_id: '', address: '', city: '', state: '', zip: '' },
                 items: [{ id: 1, description: '', quantity: 1, unit_price: 0 }],
@@ -383,6 +399,12 @@
                         address: @js(auth()->user()->brand_address),
                         taxId: @js(auth()->user()->tax_id),
                     };
+
+                    // a client linked from their page arrives pre-selected, so
+                    // the live preview is populated before the first interaction
+                    if (this.clientId !== '') {
+                        this.onClientChange();
+                    }
                 },
 
                 get clientChosen() {

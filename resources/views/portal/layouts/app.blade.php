@@ -15,10 +15,17 @@
                 }
             })();
         </script>
-        @vite(['resources/scss/app.scss', 'resources/scss/icons.scss', 'resources/js/app.js'])
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+        {{-- app.scss is imported by app.js; listing it here too shipped the whole stylesheet twice (~338 KB per page). --}}
+        @vite(['resources/scss/icons.scss', 'resources/js/app.js'])
+        {{-- Self-hosted Be Vietnam Pro (latin, 4 weights, ~87 KB total).
+             Preloaded so first paint has the real font instead of a swap-in. --}}
+        <link rel="preload" href="/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="/fonts/be-vietnam-pro.css">
+        {{-- Icon font (IcoFont, 56-glyph subset): 9 KB, preloaded so
+             navigation icons render on first paint instead of popping in. --}}
+        <link rel="preload" href="/fonts/icofont-subset.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="/fonts/icofont.css">
     </head>
     <body>
         @php

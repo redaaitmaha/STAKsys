@@ -17,7 +17,8 @@
         @if ($totalUnread > 0)
             <span class="notif-badge badge rounded-pill"
                   data-notif-count="{{ $totalUnread }}"
-                  data-message-count="{{ $unreadMessages }}">{{ $totalUnread > $maxBadge ? $maxBadge.'+' : $totalUnread }}</span>
+                  data-message-count="{{ $unreadMessages }}"
+                  aria-label="{{ $totalUnread > $maxBadge ? $maxBadge.'+' : $totalUnread }} unread notifications">{{ $totalUnread > $maxBadge ? $maxBadge.'+' : $totalUnread }}</span>
         @endif
     </a>
     <div class="dropdown-menu dropdown-menu-end dropdown-lg py-0 notif-menu">

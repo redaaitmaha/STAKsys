@@ -26,11 +26,6 @@ class ClientController extends Controller
         return view('clients.index', ['clients' => $clients]);
     }
 
-    public function create(): View
-    {
-        return view('clients.create');
-    }
-
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([

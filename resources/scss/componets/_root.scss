@@ -80,3 +80,36 @@ html[data-startbar="dark"] {
     --#{$prefix}dark:                              #{$dark-mode-dark};
     --#{$prefix}box-shadow-sm:                     #{$box-shadow-sm-dark};
 }
+
+
+// Keyboard hint (⌘K, Esc). Bootstrap's default kbd renders ink-on-ink
+// (--bs-body-bg text on --bs-body-color background = ~1.03:1, invisible),
+// and the old .bg-light chip washed out in dark mode. This keeps the hint
+// legible on any surface in both themes.
+.stak-kbd {
+    color: var(--#{$prefix}secondary-color);
+    background-color: var(--#{$prefix}tertiary-bg);
+    border: 1px solid var(--#{$prefix}border-color);
+    border-bottom-width: 2px;
+    border-radius: var(--stak-radius-xs);
+    padding: 0.05rem 0.35rem;
+    font-family: var(--#{$prefix}font-monospace);
+    font-size: var(--stak-ui-text-xs);
+}
+
+// $primary was darkened to the AA-passing accent step for white-on-orange
+// surfaces. On the dark chrome that same value as *text* (active/hover nav)
+// falls to ~2.4:1, so dark mode lifts accent text to the lighter ramp step.
+html[data-bs-theme="dark"] {
+    .startbar .nav-link:hover,
+    .startbar .nav-link.active,
+    .startbar .nav-link[aria-expanded="true"],
+    .startbar .nav-link[aria-expanded="true"] i,
+    .startbar .nav-link[aria-expanded="true"] span,
+    .startbar .menu-arrow {
+        color: var(--stak-accent-400);
+    }
+
+    .text-primary { color: var(--stak-accent-400) !important; }
+    .link-primary { color: var(--stak-accent-400); }
+}

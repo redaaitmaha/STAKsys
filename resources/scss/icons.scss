@@ -1,9 +1,10 @@
 /*
 Template Name: STAK - CRM
 File: STAK Icons
-*/
 
-// Icon fonts used by the RizzAdmin design
+IcoFont only. FontAwesome and Line Awesome shipped ~21k lines of dead CSS
+plus ~4 MB of fonts for zero `fa-`/`la-` usage anywhere in views or JS
+(verified by grep); removed. The IcoFont stylesheet is a subset of the 56
+glyphs the app actually uses — regenerate with python audit-tmp/subset_icofont.py.
+*/
 @import "plugins/icofont";
-@import "plugins/fontawesome";
-@import "plugins/line-awesome";

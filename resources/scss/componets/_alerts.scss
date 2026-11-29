@@ -2,7 +2,7 @@
 // Alert
 .alert-dismissible {
     .btn-close {
-        font-size: 22px;
+        font-size: var(--stak-ui-text-xl);
         padding: $alert-padding-y $alert-padding-x;
     }
 }

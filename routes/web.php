@@ -40,25 +40,25 @@ Route::middleware('auth')->group(function () {
     Route::get('/export/invoices', [ExportController::class, 'invoices'])->name('export.invoices');
     Route::get('/export/payments', [ExportController::class, 'payments'])->name('export.payments');
     Route::get('/invoices/{invoice}/pdf', [ExportController::class, 'invoicePdf'])->name('invoices.pdf');
-    Route::resource('clients', ClientController::class);
+    Route::resource('clients', ClientController::class)->except(['create']);
     Route::prefix('clients/{client}')->name('clients.')->group(function () {
         Route::post('/invite', [ClientController::class, 'invite'])->name('invite');
         Route::post('/portal-link', [ClientController::class, 'createLink'])->name('portal-link');
         Route::post('/portal-password', [ClientController::class, 'setPassword'])->name('portal-password');
         Route::post('/portal-revoke', [ClientController::class, 'revokeAccess'])->name('portal-revoke');
     });
-    Route::resource('projects', ProjectController::class);
-    Route::resource('tasks', TaskController::class);
+    Route::resource('projects', ProjectController::class)->except(['create']);
+    Route::resource('tasks', TaskController::class)->except(['create']);
     Route::post('/tasks/{task}/restore', [TaskController::class, 'restore'])
         ->withTrashed()
         ->name('tasks.restore');
     Route::get('/invoices/create-flow', [InvoiceCreatorController::class, 'index'])->name('invoices.creator');
     Route::post('/invoices/create-flow', [InvoiceCreatorController::class, 'store'])->name('invoices.creator.store');
-    Route::resource('invoices', InvoiceController::class);
+    Route::resource('invoices', InvoiceController::class)->except(['create']);
     Route::post('/invoices/{invoice}/write-off', [InvoiceController::class, 'markWrittenOff'])->name('invoices.write-off');
     Route::post('/invoices/{invoice}/dispute', [InvoiceController::class, 'markDisputed'])->name('invoices.dispute');
     Route::post('/invoices/{invoice}/revert-to-sent', [InvoiceController::class, 'revertToSent'])->name('invoices.revert-to-sent');
-    Route::resource('payments', PaymentController::class);
+    Route::resource('payments', PaymentController::class)->except(['create']);
     Route::post('/payments/{payment}/restore', [PaymentController::class, 'restore'])
         ->withTrashed()
         ->name('payments.restore');

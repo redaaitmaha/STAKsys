@@ -10,10 +10,10 @@
             <div class="d-flex gap-2">
                 <div class="dropdown">
                     <button type="button" class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown" role="button">
-                        <i class="icofont-file-export me-1"></i> Export <span class="caret"></span>
+                        <i class="icofont-external me-1"></i> Export <span class="caret"></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ route('export.payments') }}"><i class="icofont-file-csv me-2"></i>Export CSV</a></li>
+                        <li><a class="dropdown-item" href="{{ route('export.payments') }}"><i class="icofont-file-excel me-2"></i>Export CSV</a></li>
                     </ul>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'createPayment'}))">
@@ -73,7 +73,7 @@
         </div>
     </div>
 
-    <x-modal name="createPayment" title="Record Payment" size="lg" :open="(bool) $errors->any()" :dismissible="true">
+    <x-modal name="createPayment" title="Record Payment" size="lg" :open="request()->boolean('new') || (bool) $errors->any()" :dismissible="true">
         <form id="create-payment-form" method="POST" action="{{ route('payments.store') }}" x-data="{
             amount: @js((string) old('amount', '')), paidOn: @js((string) old('paid_on', now()->format('Y-m-d'))), amountTouched: false, paidOnTouched: false,
             get amountError() { if (this.amount === '') return 'Amount is required.'; const n = Number(this.amount); if (Number.isNaN(n)) return 'Amount must be a number.'; if (n <= 0) return 'Amount must be greater than 0.'; return ''; },

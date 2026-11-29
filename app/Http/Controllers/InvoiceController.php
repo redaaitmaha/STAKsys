@@ -33,13 +33,7 @@ class InvoiceController extends Controller
         return view('invoices.index', [
             'invoices' => $invoices,
             'statuses' => $statuses,
-            'clients' => Client::orderBy('name')->get(),
         ]);
-    }
-
-    public function create(): View
-    {
-        return view('invoices.create', ['clients' => Client::orderBy('name')->get()]);
     }
 
     public function store(Request $request): RedirectResponse

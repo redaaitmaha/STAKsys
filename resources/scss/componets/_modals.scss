@@ -20,13 +20,14 @@
 
 // Tokens this partial consumes. Declared with !default so a theme can
 // pre-empt any of them before this file is imported.
-$modal-transition-duration: 160ms !default;
+$modal-transition-duration: $stak-dur-quick !default;
+$modal-transition-ease: $stak-ease-out !default;
 $modal-frame-padding-y: 1.125rem !default;
 $modal-frame-padding-x: 1.5rem !default;
 $modal-body-padding: 1.5rem !default;
-$modal-title-font-size: 1.0625rem !default;
+$modal-title-font-size: $stak-ui-text-lg !default;
 $modal-title-font-weight: 600 !default;
-$modal-radius: 0.875rem !default;
+$modal-radius: $stak-radius-lg !default;
 $modal-close-size: 2.25rem !default;
 
 .stak-modal {
@@ -57,12 +58,12 @@ $modal-close-size: 2.25rem !default;
   // above, so if the animation never runs (throttled or non-compositing
   // renderer, background tab) the overlay still paints. `both` would pin the
   // element to its invisible first keyframe instead.
-  animation: stak-modal-backdrop-in $modal-transition-duration ease;
+  animation: stak-modal-backdrop-in $modal-transition-duration $modal-transition-ease;
 }
 
 .stak-modal.is-closing .stak-modal__backdrop {
   opacity: 0;
-  transition: opacity $modal-transition-duration ease;
+  transition: opacity $modal-transition-duration $modal-transition-ease;
 }
 
 .stak-modal__content {
@@ -85,7 +86,7 @@ $modal-close-size: 2.25rem !default;
     0 24px 64px -24px rgba(15, 18, 25, 0.4),
     0 4px 16px rgba(15, 18, 25, 0.08);
   // Fill-mode intentionally left at the default `none` (see the backdrop note).
-  animation: stak-modal-panel-in $modal-transition-duration cubic-bezier(0.16, 1, 0.3, 1);
+  animation: stak-modal-panel-in $modal-transition-duration $modal-transition-ease;
 
   &:focus {
     outline: none;
@@ -96,8 +97,8 @@ $modal-close-size: 2.25rem !default;
   opacity: 0;
   transform: translateY(6px) scale(0.985);
   transition:
-    opacity $modal-transition-duration ease,
-    transform $modal-transition-duration ease;
+    opacity $modal-transition-duration $modal-transition-ease,
+    transform $modal-transition-duration $modal-transition-ease;
 }
 
 // Widths — the Blade component forwards Bootstrap's size names.
@@ -147,15 +148,15 @@ $modal-close-size: 2.25rem !default;
   margin: -0.375rem -0.375rem -0.375rem 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--stak-radius-chip);
   background: transparent;
   color: var(--bs-secondary-color);
-  font-size: 1rem;
+  font-size: var(--stak-ui-text-md);
   line-height: 1;
   cursor: pointer;
   transition:
-    background-color $modal-transition-duration ease,
-    color $modal-transition-duration ease;
+    background-color $modal-transition-duration $modal-transition-ease,
+    color $modal-transition-duration $modal-transition-ease;
 
   &:hover {
     background: rgba(var(--bs-body-color-rgb), 0.08);

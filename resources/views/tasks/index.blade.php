@@ -10,10 +10,10 @@
             <div class="d-flex gap-2">
                 <div class="dropdown">
                     <button type="button" class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown" role="button">
-                        <i class="icofont-file-export me-1"></i> Export <span class="caret"></span>
+                        <i class="icofont-external me-1"></i> Export <span class="caret"></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ route('export.tasks') }}"><i class="icofont-file-csv me-2"></i>Export CSV</a></li>
+                        <li><a class="dropdown-item" href="{{ route('export.tasks') }}"><i class="icofont-file-excel me-2"></i>Export CSV</a></li>
                     </ul>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="window.dispatchEvent(new CustomEvent('open-modal', {detail: 'createTask'}))">
@@ -30,8 +30,9 @@
                     <div class="p-3 border-bottom">
                         <form method="GET" action="{{ route('tasks.index') }}" class="d-flex flex-wrap gap-2">
                             <input type="text" name="search" value="{{ request('search') }}" placeholder="Search tasks..."
+                                   aria-label="Search tasks"
                                    class="form-control" style="max-width: 280px;">
-                            <select name="status" class="form-select" style="max-width: 180px;">
+                            <select name="status" class="form-select" style="max-width: 180px;" aria-label="Filter by status">
                                 <option value="">All statuses</option>
                                 @foreach ($statuses as $status)
                                     <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
@@ -105,7 +106,7 @@
         </div>
     </div>
 
-    <x-modal name="createTask" title="Create Task" size="lg" :open="(bool) $errors->any()" :dismissible="true">
+    <x-modal name="createTask" title="Create Task" size="lg" :open="request()->boolean('new') || (bool) $errors->any()" :dismissible="true">
         <form id="create-task-form" method="POST" action="{{ route('tasks.store') }}">
             @csrf
             @include('tasks.partials.form')

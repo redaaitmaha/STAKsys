@@ -45,9 +45,12 @@ class ClientCrudTest extends TestCase
         $response->assertDontSee('Beta Inc');
     }
 
-    public function test_create_page_renders(): void
+    public function test_create_entry_point_is_the_index_modal(): void
     {
-        $this->get(route('clients.create'))->assertOk();
+        // The duplicate full-page /clients/create route is retired: clients are
+        // created from the modal on the index, which this query string opens.
+        $this->get(route('clients.index', ['new' => 1]))->assertOk();
+        $this->get('/clients/create')->assertNotFound();
     }
 
     public function test_store_creates_client(): void
