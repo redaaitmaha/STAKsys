@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Events\MessageSent;
+use App\Jobs\NotifyUnreadMessage;
+use App\Mail\NewMessageNotification;
 use App\Models\Client;
 use App\Models\Conversation;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\ConversationStarter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class MessagingTest extends TestCase
@@ -35,6 +39,25 @@ class MessagingTest extends TestCase
         auth()->logout();
 
         $this->get(route('messages.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_reminder_retry_skips_the_same_message_but_not_a_later_one(): void
+    {
+        Mail::fake();
+        $this->freezeTime();
+        $thread = ConversationStarter::forClient($this->user, $this->client);
+        $recipient = $thread->clientParticipants()->sole();
+        $message = $this->user->messages()->create(['conversation_id' => $thread->id, 'body' => 'Proof ready']);
+
+        $job = new NotifyUnreadMessage($recipient->id, $message->id);
+        $job->handle();
+        $job->handle();
+        Mail::assertSent(NewMessageNotification::class, 1);
+
+        $this->travel(15)->minutes();
+        $later = $this->user->messages()->create(['conversation_id' => $thread->id, 'body' => 'Updated proof']);
+        (new NotifyUnreadMessage($recipient->id, $later->id))->handle();
+        Mail::assertSent(NewMessageNotification::class, 2);
     }
 
     public function test_the_inbox_falls_back_to_an_empty_state(): void

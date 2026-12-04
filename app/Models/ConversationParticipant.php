@@ -23,6 +23,7 @@ class ConversationParticipant extends Model
     {
         return [
             'read_at' => 'datetime',
+            'notified_at' => 'datetime',
         ];
     }
 
