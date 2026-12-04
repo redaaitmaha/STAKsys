@@ -209,7 +209,10 @@ class PortalTest extends TestCase
                 'object' => [
                     'id' => 'cs_test_webhook_1',
                     'amount_total' => 50000,
-                    'metadata' => ['invoice_id' => (string) $this->invoice->id],
+                    'currency' => 'mad',
+                    'payment_status' => 'paid',
+                    'client_reference_id' => (string) $this->invoice->id,
+                    'metadata' => ['invoice_id' => (string) $this->invoice->id, 'client_id' => (string) $this->client->id],
                 ],
             ],
         ]);
@@ -238,6 +241,33 @@ class PortalTest extends TestCase
         ], $payload)->assertStatus(400);
 
         $this->assertSame(0, Payment::withoutGlobalScope('owner')->count());
+    }
+
+    public function test_reconciliation_requires_a_paid_receipt_matching_the_invoice_and_client(): void
+    {
+        $session = [
+            'id' => 'cs_test_receipt',
+            'currency' => 'mad',
+            'payment_status' => 'paid',
+            'amount_total' => 50000,
+            'client_reference_id' => (string) $this->invoice->id,
+            'metadata' => ['invoice_id' => (string) $this->invoice->id, 'client_id' => (string) $this->client->id],
+        ];
+
+        foreach ([
+            ['metadata' => ['invoice_id' => 'other']],
+            ['metadata' => ['client_id' => 'other']],
+            ['client_reference_id' => 'other'],
+            ['currency' => 'eur'],
+            ['payment_status' => 'unpaid'],
+            ['amount_total' => null],
+        ] as $change) {
+            $receipt = array_replace_recursive($session, $change);
+            $this->assertNull(\App\Support\StripePaymentRecorder::record($this->invoice, $receipt));
+        }
+
+        $this->assertDatabaseCount('payments', 0);
+        $this->assertSame(Invoice::STATUS_SENT, $this->invoice->fresh()->status);
     }
 
     public function test_the_portal_shows_an_empty_messages_state(): void

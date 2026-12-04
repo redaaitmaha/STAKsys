@@ -20,17 +20,18 @@ class StripePaymentRecorder
     {
         $sessionId = $session['id'] ?? null;
 
-        if (blank($sessionId)) {
+        if (blank($sessionId)
+            || ($session['payment_status'] ?? null) !== 'paid'
+            || ($session['metadata']['invoice_id'] ?? null) !== (string) $invoice->id
+            || ($session['client_reference_id'] ?? null) !== (string) $invoice->id
+            || ($session['metadata']['client_id'] ?? null) !== (string) $invoice->client_id
+            || ($session['currency'] ?? null) !== strtolower($invoice->currency_code)
+            || ! is_int($session['amount_total'] ?? null)
+            || $session['amount_total'] <= 0) {
             return null;
         }
 
-        $amount = isset($session['amount_total'])
-            ? round(((int) $session['amount_total']) / 100, 2)
-            : $invoice->balance();
-
-        if ($amount <= 0) {
-            return null;
-        }
+        $amount = round($session['amount_total'] / 100, 2);
 
         $payment = Payment::withoutGlobalScope('owner')->firstOrCreate(
             ['stripe_session_id' => $sessionId],
