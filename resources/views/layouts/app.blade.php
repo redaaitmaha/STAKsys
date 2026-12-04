@@ -198,7 +198,7 @@
                             <div class="col-12">
                                 <div class="card mb-0 rounded-bottom-0">
                                     <div class="card-body">
-                                        <p class="text-muted mb-0">&copy; {{ date('Y') }} STAK — Minimalist CRM</p>
+                                        <p class="text-muted mb-0">&copy; {{ date('Y') }} STAK CRM</p>
                                     </div>
                                 </div>
                             </div>

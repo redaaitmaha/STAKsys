@@ -54,7 +54,6 @@ class SendOverdueInvoiceReminders extends Command
 
             $invoice->forceFill(['last_reminded_at' => now()])->save();
             $sent++;
-            $skipped += 0;
         }
 
         if (! $this->option('dry-run')) {

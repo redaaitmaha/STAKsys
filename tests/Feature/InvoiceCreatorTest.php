@@ -140,7 +140,7 @@ class InvoiceCreatorTest extends TestCase
     public function test_creator_preselects_client_from_query_string(): void
     {
         $user = User::factory()->create();
-        $client = Client::create(['name' => 'Linked Co', 'email' => 'linked@co.ma']);
+        $client = $user->clients()->create(['name' => 'Linked Co', 'email' => 'linked@co.ma']);
 
         $response = $this->actingAs($user)->get(route('invoices.creator', ['client' => $client->slug]));
 
