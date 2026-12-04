@@ -44,7 +44,8 @@
         autocomplete="off"
         placeholder="{{ $placeholder }}"
         class="form-control stak-currency__input {{ $isInvalid ? 'is-invalid' : '' }}"
-        x-model="display"
+        :value="display"
+        @focus="if (raw) display = raw"
         @input="onInput($event)"
         @blur="onBlur()"
     >
